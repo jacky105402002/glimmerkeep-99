@@ -1,0 +1,61 @@
+{
+  "scope": "Named token pairs; not an automated audit of every rendered state",
+  "pairs": [
+    {
+      "name": "primary text",
+      "foreground": "#f3eee4",
+      "background": "#0b1c24",
+      "ratio": 15.06,
+      "passesNormalText": true
+    },
+    {
+      "name": "secondary text",
+      "foreground": "#acbfc5",
+      "background": "#132a34",
+      "ratio": 7.82,
+      "passesNormalText": true
+    },
+    {
+      "name": "primary button",
+      "foreground": "#17272d",
+      "background": "#edc77d",
+      "ratio": 9.58,
+      "passesNormalText": true
+    },
+    {
+      "name": "success label",
+      "foreground": "#a9d4bb",
+      "background": "#132a34",
+      "ratio": 9.1,
+      "passesNormalText": true
+    },
+    {
+      "name": "danger label",
+      "foreground": "#f4b0a8",
+      "background": "#132a34",
+      "ratio": 8.25,
+      "passesNormalText": true
+    },
+    {
+      "name": "info label",
+      "foreground": "#accfe4",
+      "background": "#132a34",
+      "ratio": 9.09,
+      "passesNormalText": true
+    },
+    {
+      "name": "gold link",
+      "foreground": "#edc77d",
+      "background": "#0b1c24",
+      "ratio": 10.84,
+      "passesNormalText": true
+    },
+    {
+      "name": "muted text on raised",
+      "foreground": "#acbfc5",
+      "background": "#1b3540",
+      "ratio": 6.76,
+      "passesNormalText": true
+    }
+  ]
+}

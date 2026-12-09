@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "mode": "active",
+  "feature": {
+    "id": "glimmerkeep-99-design-and-development-readiness",
+    "route": "full-loop",
+    "risk": "medium",
+    "status": "draft",
+    "spec": "tasks/current/feature-spec.md",
+    "acceptance_criteria": [
+      {
+        "id": "AC-1",
+        "description": "七頁設計匯出及 manifest 保存到產品庫"
+      },
+      {
+        "id": "AC-2",
+        "description": "完整 UI 狀態與試玩規則驗收對照"
+      },
+      {
+        "id": "AC-3",
+        "description": "完成適用設計後切分可執行 Nodes"
+      }
+    ],
+    "stages": [
+      {
+        "id": "01",
+        "status": "complete",
+        "artifact": "docs/project-storage.md"
+      },
+      {
+        "id": "02",
+        "status": "complete",
+        "reason": "使用者追加完整 UI/UX 授權；範圍、AC、設計資料草圖已保存",
+        "artifact": "tasks/current/uiux-scope.md"
+      },
+      {
+        "id": "03",
+        "status": "complete",
+        "reason": "主路徑、七卡例外、更正與週結算流程已保存",
+        "artifact": "docs/uiux-specification.md"
+      },
+      {
+        "id": "04",
+        "status": "applicable",
+        "reason": "SDD v0.4 系統邏輯架構圖已在 Doop 驗收。工程細節與整合決策待實作範圍定義。",
+        "artifact": "design/doop/architecture/manifest.json"
+      },
+      {
+        "id": "05",
+        "status": "applicable",
+        "reason": "規劃基線已記錄，適用設計與驗收尚待完成",
+        "artifact": null
+      },
+      {
+        "id": "06",
+        "status": "applicable",
+        "reason": "38 主頁及 21 例外已同步至 Stitch 副本與 Doop 並讀回。UI 設計已交付，API 契約尚待後端階段。",
+        "artifact": "docs/uiux-specification.md"
+      },
+      {
+        "id": "07",
+        "status": "applicable",
+        "reason": "規劃基線已記錄，適用設計與驗收尚待完成",
+        "artifact": null
+      }
+    ],
+    "security": {
+      "government_project": "unknown",
+      "plan": null
+    },
+    "release": {
+      "status": "not_requested",
+      "record": null
+    }
+  },
+  "nodes": [],
+  "questions": [
+    {
+      "id": "Q-GOVERNMENT",
+      "question": "此產品是否屬於台灣政府標案、委外或分包？",
+      "impact": "在後續架構／開發前確認資安規劃分流；不阻塞本次文件盤點",
+      "blocking": false,
+      "node_ids": [],
+      "status": "open",
+      "sources_checked": [
+        "docs/99微光成塔_SDD_v0.4.md"
+      ],
+      "answer": null,
+      "resolution_source": null
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D-STORAGE",
+      "decision": "產品規格、設計交接及開發計畫統一寫入 glimmerkeep-99；暫不推送",
+      "reason": "盤點發現成果分散於不同聊天與外部畫布；本回合僅工作區整理",
+      "source": "docs/project-storage.md"
+    },
+    {
+      "id": "D-DOOP-TRANSFER-VERIFIED",
+      "decision": "確認 Railway Doop 的 59 張 HTML 設計均已建立並讀回。",
+      "reason": "8 個頁籤對應既有設計分組，含第 38 頁一頁式規範。以 Doop 的繁中字型補足渲染環境，58 張像素完全相同，另 1 張差 27 像素。",
+      "source": "design/doop/migration.json"
+    },
+    {
+      "id": "D-DOOP-SDD-DIAGRAMS",
+      "decision": "將 SDD v0.4 使用流程圖與系統邏輯架構圖建立於同一 Doop 畫布的「架構」頁籤。",
+      "reason": "兩個獨立設計框均已讀回 HTML 並確認實際截圖；現有 UI 設計與架構文件可分別維護。",
+      "source": "design/doop/architecture/manifest.json"
+    },
+    {
+      "id": "D-MVP-DESIGN-V1",
+      "decision": "保存 MVP UI/UX 與邏輯架構設計里程碑，前台切版另行開發。",
+      "reason": "設計交付 59 張畫面及兩張架構圖。",
+      "source": "README.md"
+    }
+  ]
+}

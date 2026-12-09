@@ -1,0 +1,828 @@
+[
+  {
+    "name": "UIUX v1 · 01 · 旅程入口",
+    "id": "8cWio7iZAq",
+    "frame_px": [
+      390,
+      972
+    ],
+    "reference_px": [
+      390,
+      972
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 02 · 主修與成果",
+    "id": "0YXAL551Tq",
+    "frame_px": [
+      390,
+      849
+    ],
+    "reference_px": [
+      390,
+      849
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 03 · 記下起點",
+    "id": "RhRUVt2jFE",
+    "frame_px": [
+      390,
+      849
+    ],
+    "reference_px": [
+      390,
+      849
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 04 · 行動卡庫",
+    "id": "akmLcFHGcd",
+    "frame_px": [
+      390,
+      1497
+    ],
+    "reference_px": [
+      390,
+      1497
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 05 · 建立行動卡",
+    "id": "MtObJRvmDK",
+    "frame_px": [
+      390,
+      844
+    ],
+    "reference_px": [
+      390,
+      844
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 27
+  },
+  {
+    "name": "UIUX v1 · 06 · 每週排程",
+    "id": "Zwgm7qfHUG",
+    "frame_px": [
+      390,
+      949
+    ],
+    "reference_px": [
+      390,
+      949
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 07 · 主卡與支援",
+    "id": "3mayg87qdd",
+    "frame_px": [
+      390,
+      1045
+    ],
+    "reference_px": [
+      390,
+      1045
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 07 · 主卡與支援 · 當日已凍結",
+    "id": "KRIAYLGVIF",
+    "frame_px": [
+      390,
+      1110
+    ],
+    "reference_px": [
+      390,
+      1110
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 08 · 今天",
+    "id": "v3P2QxshWM",
+    "frame_px": [
+      390,
+      1342
+    ],
+    "reference_px": [
+      390,
+      1342
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 09 · 專注計時",
+    "id": "FeYRzbDU0K",
+    "frame_px": [
+      390,
+      983
+    ],
+    "reference_px": [
+      390,
+      983
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 09 · 專注計時 · 上次做到這裡",
+    "id": "OBV9-a98a3",
+    "frame_px": [
+      390,
+      1076
+    ],
+    "reference_px": [
+      390,
+      1076
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 10 · 回報這次行動",
+    "id": "UtXaX1uvJY",
+    "frame_px": [
+      390,
+      938
+    ],
+    "reference_px": [
+      390,
+      938
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 11 · 準點打卡",
+    "id": "LOeV-uNl_F",
+    "frame_px": [
+      390,
+      976
+    ],
+    "reference_px": [
+      390,
+      976
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 11 · 準點打卡 · 尚未到時",
+    "id": "KXiepPQccw",
+    "frame_px": [
+      390,
+      976
+    ],
+    "reference_px": [
+      390,
+      976
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 11 · 準點打卡 · 遲到回報",
+    "id": "oT4VQ2EtqX",
+    "frame_px": [
+      390,
+      1088
+    ],
+    "reference_px": [
+      390,
+      1088
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 11 · 準點打卡 · 準時做／晚按",
+    "id": "sd7k0pp4Kv",
+    "frame_px": [
+      390,
+      1088
+    ],
+    "reference_px": [
+      390,
+      1088
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 11 · 準點打卡 · 跨午夜窗口",
+    "id": "zEjncQQGUR",
+    "frame_px": [
+      390,
+      976
+    ],
+    "reference_px": [
+      390,
+      976
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 12 · 額度事件",
+    "id": "zJGm512P_0",
+    "frame_px": [
+      390,
+      1213
+    ],
+    "reference_px": [
+      390,
+      1213
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 12 · 額度事件 · 正好 2 杯",
+    "id": "kDBtpwhSBz",
+    "frame_px": [
+      390,
+      1213
+    ],
+    "reference_px": [
+      390,
+      1213
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 12 · 額度事件 · 已越界",
+    "id": "imO1TRik4a",
+    "frame_px": [
+      390,
+      1213
+    ],
+    "reference_px": [
+      390,
+      1213
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 13 · 額度期末確認",
+    "id": "6C_NSiVKPX",
+    "frame_px": [
+      390,
+      844
+    ],
+    "reference_px": [
+      390,
+      844
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 14 · 週主卡結算",
+    "id": "Vd9W3vP1d0",
+    "frame_px": [
+      390,
+      968
+    ],
+    "reference_px": [
+      390,
+      968
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 15 · 累積份量",
+    "id": "ghvYpFYvpk",
+    "frame_px": [
+      390,
+      844
+    ],
+    "reference_px": [
+      390,
+      844
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 16 · 交付成果",
+    "id": "KiU-AJlWJr",
+    "frame_px": [
+      390,
+      914
+    ],
+    "reference_px": [
+      390,
+      914
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 17 · 情境替代",
+    "id": "cXqjSoh75-",
+    "frame_px": [
+      390,
+      915
+    ],
+    "reference_px": [
+      390,
+      915
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 18 · 步驟清單",
+    "id": "FGmxKHnmrh",
+    "frame_px": [
+      390,
+      844
+    ],
+    "reference_px": [
+      390,
+      844
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 19 · 生活紀錄",
+    "id": "vQTCbnPRoa",
+    "frame_px": [
+      390,
+      1083
+    ],
+    "reference_px": [
+      390,
+      1083
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 20 · 更正紀錄",
+    "id": "OGgAuJIkX0",
+    "frame_px": [
+      390,
+      981
+    ],
+    "reference_px": [
+      390,
+      981
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 21 · 更正影響預覽",
+    "id": "g9m6b4HPXw",
+    "frame_px": [
+      390,
+      1064
+    ],
+    "reference_px": [
+      390,
+      1064
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 22 · 本次戰報",
+    "id": "wp4d0mkbFj",
+    "frame_px": [
+      390,
+      1007
+    ],
+    "reference_px": [
+      390,
+      1007
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 22 · 本次戰報 · 核心已暴露",
+    "id": "P4gVA-_x_w",
+    "frame_px": [
+      390,
+      1007
+    ],
+    "reference_px": [
+      390,
+      1007
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 22 · 本次戰報 · 封印已解",
+    "id": "YG8QgRKtvI",
+    "frame_px": [
+      390,
+      1007
+    ],
+    "reference_px": [
+      390,
+      1007
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 22 · 本次戰報 · 零生命後回歸",
+    "id": "ivrgdsznGQ",
+    "frame_px": [
+      390,
+      1007
+    ],
+    "reference_px": [
+      390,
+      1007
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 22 · 本次戰報 · 部分完成",
+    "id": "OvyxQIJfGU",
+    "frame_px": [
+      390,
+      1046
+    ],
+    "reference_px": [
+      390,
+      1046
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 23 · 港城燈塔",
+    "id": "Zg9GSvgGek",
+    "frame_px": [
+      390,
+      1067
+    ],
+    "reference_px": [
+      390,
+      1067
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 23 · 港城燈塔 · 完整 99 層規劃",
+    "id": "oqR8vNP-QC",
+    "frame_px": [
+      390,
+      1649
+    ],
+    "reference_px": [
+      390,
+      1649
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 24 · 樓層詳情",
+    "id": "wA4CDtjLkD",
+    "frame_px": [
+      390,
+      1102
+    ],
+    "reference_px": [
+      390,
+      1102
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 24 · 樓層詳情 · 核心已暴露",
+    "id": "0-Pr_F1Oop",
+    "frame_px": [
+      390,
+      1190
+    ],
+    "reference_px": [
+      390,
+      1190
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 24 · 樓層詳情 · 封印已解",
+    "id": "Vbm5IdzUea",
+    "frame_px": [
+      390,
+      1190
+    ],
+    "reference_px": [
+      390,
+      1190
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 25 · 取得神器",
+    "id": "cJ_zOnj-xa",
+    "frame_px": [
+      390,
+      1004
+    ],
+    "reference_px": [
+      390,
+      1004
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 26 · 神器卡冊",
+    "id": "E58TbZ3O5v",
+    "frame_px": [
+      390,
+      903
+    ],
+    "reference_px": [
+      390,
+      903
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 27 · 神器卡背與裝備",
+    "id": "0rQNeRL1sh",
+    "frame_px": [
+      390,
+      1080
+    ],
+    "reference_px": [
+      390,
+      1080
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 28 · 每週回顧",
+    "id": "Q4soNgv3YG",
+    "frame_px": [
+      390,
+      1065
+    ],
+    "reference_px": [
+      390,
+      1065
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 29 · 習慣與成果趨勢",
+    "id": "bgxVdvjkiV",
+    "frame_px": [
+      390,
+      1096
+    ],
+    "reference_px": [
+      390,
+      1096
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 30 · 成果卡",
+    "id": "m7fGwviMhv",
+    "frame_px": [
+      390,
+      1172
+    ],
+    "reference_px": [
+      390,
+      1172
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 30 · 成果卡 · 誠實留白",
+    "id": "hAlX7_zX46",
+    "frame_px": [
+      390,
+      1259
+    ],
+    "reference_px": [
+      390,
+      1259
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 31 · 攻略估時",
+    "id": "7cn5qeCNbU",
+    "frame_px": [
+      390,
+      1128
+    ],
+    "reference_px": [
+      390,
+      1128
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 31 · 攻略估時 · 零排程",
+    "id": "rGQA_nhvE2",
+    "frame_px": [
+      390,
+      844
+    ],
+    "reference_px": [
+      390,
+      844
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 31 · 攻略估時 · 資料不足",
+    "id": "JdQrKhb53k",
+    "frame_px": [
+      390,
+      1105
+    ],
+    "reference_px": [
+      390,
+      1105
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 32 · 季度交接",
+    "id": "HWNF3WXyel",
+    "frame_px": [
+      390,
+      879
+    ],
+    "reference_px": [
+      390,
+      879
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 33 · 偏好設定",
+    "id": "ECLJ9QCcbf",
+    "frame_px": [
+      390,
+      844
+    ],
+    "reference_px": [
+      390,
+      844
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 34 · 通知設定",
+    "id": "J2baa33WRs",
+    "frame_px": [
+      390,
+      978
+    ],
+    "reference_px": [
+      390,
+      978
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 34 · 通知設定 · 權限拒絕",
+    "id": "1yI2oxrwE2",
+    "frame_px": [
+      390,
+      978
+    ],
+    "reference_px": [
+      390,
+      978
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 34 · 通知設定 · 裝置不支援",
+    "id": "30_z5yXXls",
+    "frame_px": [
+      390,
+      978
+    ],
+    "reference_px": [
+      390,
+      978
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 35 · 離線與同步中心",
+    "id": "ya_kY548bq",
+    "frame_px": [
+      390,
+      972
+    ],
+    "reference_px": [
+      390,
+      972
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 35 · 離線與同步中心 · 需要檢視的衝突",
+    "id": "88GQGOosZN",
+    "frame_px": [
+      390,
+      1095
+    ],
+    "reference_px": [
+      390,
+      1095
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 36 · 14 天試玩回顧",
+    "id": "2_cMiWa8EV",
+    "frame_px": [
+      390,
+      1163
+    ],
+    "reference_px": [
+      390,
+      1163
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 37 · 通關與維持模式",
+    "id": "itLp4yd7yh",
+    "frame_px": [
+      390,
+      1105
+    ],
+    "reference_px": [
+      390,
+      1105
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  },
+  {
+    "name": "UIUX v1 · 38 · 設計規範與 icon",
+    "id": "UEvqtsE17S",
+    "frame_px": [
+      390,
+      2024
+    ],
+    "reference_px": [
+      390,
+      2024
+    ],
+    "mean_absolute_rgb_difference": 0.0,
+    "different_pixels": 0
+  }
+]

@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "ui": {
+      "resourceUri": "ui://stitch.googleapis.com/project-viewer",
+      "visibility": [
+        "model",
+        "app"
+      ]
+    }
+  },
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"name\":\"projects/15959356213688768490/screens/node_15110914299552982400\",\"title\":\"99微光成塔 - 神器卡冊\",\"screenshot\":{},\"htmlCode\":{\"name\":\"projects/15959356213688768490/files/node_15110914299552982400\",\"mimeType\":\"text/html\"},\"width\":\"390\",\"height\":\"884\",\"deviceType\":\"MOBILE\",\"screenType\":\"DESIGN\"}",
+      "annotations": null,
+      "meta": null
+    }
+  ],
+  "structuredContent": {
+    "deviceType": "MOBILE",
+    "height": "884",
+    "htmlCode": {
+      "mimeType": "text/html",
+      "name": "projects/15959356213688768490/files/node_15110914299552982400"
+    },
+    "name": "projects/15959356213688768490/screens/node_15110914299552982400",
+    "screenType": "DESIGN",
+    "screenshot": {},
+    "title": "99微光成塔 - 神器卡冊",
+    "width": "390"
+  },
+  "isError": false
+}

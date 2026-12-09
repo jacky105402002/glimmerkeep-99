@@ -1,0 +1,404 @@
+{
+  "provenance": "Extracted from the supplied original prototype; no design regeneration",
+  "records": [
+    {
+      "id": "loadout--locked",
+      "parent": "loadout",
+      "state": "locked",
+      "title": "UIUX v1 · 07 · 主卡與支援 · 當日已凍結",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/loadout--locked.html",
+        "sha256": "3d88fb3e11d4b078d2f9a16387477995e650ebcdcc2d9d42b0b30b6a4458f98a",
+        "bytes": 24650
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/loadout--locked.png",
+        "sha256": "baa561ef9219f65e605c221d14875be93ac230c2dc1e556cd015d54bf23e6b80",
+        "bytes": 65308
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "timer--returning",
+      "parent": "timer",
+      "state": "returning",
+      "title": "UIUX v1 · 09 · 專注計時 · 上次做到這裡",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/timer--returning.html",
+        "sha256": "825797dd39fd60ae6c11d18de951e22d7c8939115d0803d50b6df4d7cd983afc",
+        "bytes": 24134
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/timer--returning.png",
+        "sha256": "2c3afb11d58359779cd580d948aa261097855b3dadc7d1c7e56e4d29c2867bdb",
+        "bytes": 75383
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "checkin--early",
+      "parent": "checkin",
+      "state": "early",
+      "title": "UIUX v1 · 11 · 準點打卡 · 尚未到時",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/checkin--early.html",
+        "sha256": "350c24f8189c5170423fec86bddac5825822851358ce72066210d44539c7d936",
+        "bytes": 23753
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/checkin--early.png",
+        "sha256": "22056bc0510f78296ee13c090b464955630de7a9d9be291c4374bd5f06ff2ba9",
+        "bytes": 63153
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "checkin--late",
+      "parent": "checkin",
+      "state": "late",
+      "title": "UIUX v1 · 11 · 準點打卡 · 遲到回報",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/checkin--late.html",
+        "sha256": "2b0d2ba84e6d89c0701c42bcf18d9cb3ccb14a294f0974ab7d5c0efb598adae4",
+        "bytes": 24021
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/checkin--late.png",
+        "sha256": "618957b417e3104613c8795ee8fd03282aa679ebb531a7d0bc2b3a6f80cf591d",
+        "bytes": 69692
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "checkin--backfill",
+      "parent": "checkin",
+      "state": "backfill",
+      "title": "UIUX v1 · 11 · 準點打卡 · 準時做／晚按",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/checkin--backfill.html",
+        "sha256": "9d70f42ec07f7c029b83cd9bc97f0324d610c045775cc20d6d928e6344804e77",
+        "bytes": 24039
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/checkin--backfill.png",
+        "sha256": "7e269a106709863cf703a188b6d12ae00552cacda8938fb3efb4b34a75d82bd3",
+        "bytes": 70576
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "checkin--midnight",
+      "parent": "checkin",
+      "state": "midnight",
+      "title": "UIUX v1 · 11 · 準點打卡 · 跨午夜窗口",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/checkin--midnight.html",
+        "sha256": "1b62a66e06e0acd9b80daac36d07e8f7d7a574c20123a94fab2ede38409c1121",
+        "bytes": 23723
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/checkin--midnight.png",
+        "sha256": "58ad9bebdcd71a09546dc91c6a455a94483cab80e0daee1e602ee7c2c7ab9a32",
+        "bytes": 61203
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "quota--at-limit",
+      "parent": "quota",
+      "state": "at-limit",
+      "title": "UIUX v1 · 12 · 額度事件 · 正好 2 杯",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/quota--at-limit.html",
+        "sha256": "16c8ea6c08d3d2eec2a8c1dccf4b76710c2ac9e1fbe8af6c3127a9f2563a6d00",
+        "bytes": 24371
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/quota--at-limit.png",
+        "sha256": "352e9c1294e8c1f958e4629a9121942d37a0ead00e5c574beb7e85e8dcc0bb02",
+        "bytes": 66504
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "quota--breached",
+      "parent": "quota",
+      "state": "breached",
+      "title": "UIUX v1 · 12 · 額度事件 · 已越界",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/quota--breached.html",
+        "sha256": "de0deec342ac3534083c11c58548dbf452b4310177bf40d447b6909408f980a9",
+        "bytes": 24368
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/quota--breached.png",
+        "sha256": "b003d053b07cc1bf753064dd47f23ba0197923825b51df14de024f88ab4f056d",
+        "bytes": 66932
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "battle--exposed",
+      "parent": "battle",
+      "state": "exposed",
+      "title": "UIUX v1 · 22 · 本次戰報 · 核心已暴露",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/battle--exposed.html",
+        "sha256": "28f668914d46ec4794fe67ee54aaa74af38381f7c2683ee5721120ebc3908711",
+        "bytes": 24232
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/battle--exposed.png",
+        "sha256": "a1ef1dff04684db4dd75f765be8ccb1df077469235663feaf69f825a0bcef84a",
+        "bytes": 56560
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "battle--seal-open",
+      "parent": "battle",
+      "state": "seal-open",
+      "title": "UIUX v1 · 22 · 本次戰報 · 封印已解",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/battle--seal-open.html",
+        "sha256": "182be33a8179e59ab1c2f89c14bd338641ca86948a99e2359352e366854595bf",
+        "bytes": 24191
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/battle--seal-open.png",
+        "sha256": "d3082d7f57efaffecaf9c234c2ee5114fddf8ad513c9e62c3fb0b11d6a2342de",
+        "bytes": 52212
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "battle--zero-hp",
+      "parent": "battle",
+      "state": "zero-hp",
+      "title": "UIUX v1 · 22 · 本次戰報 · 零生命後回歸",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/battle--zero-hp.html",
+        "sha256": "53a002e0f567068d56e67c50a9a3f2cc210c0c3c00f3366143d4b90f5cbc084b",
+        "bytes": 24263
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/battle--zero-hp.png",
+        "sha256": "d7f725adb46bf1f97554faeb27ffe7a413eeaf0c8cf329415cd0a2a54a56b498",
+        "bytes": 59009
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "battle--partial",
+      "parent": "battle",
+      "state": "partial",
+      "title": "UIUX v1 · 22 · 本次戰報 · 部分完成",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/battle--partial.html",
+        "sha256": "59bdbd925e0a7dc417ea4fc3ebf005367e6f2fe372ea366c0369cc0b5c0f4bd8",
+        "bytes": 24198
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/battle--partial.png",
+        "sha256": "04178b226231eb3cbfddb44b147cad695fa91303ad73f8b6785264d4a2aaedf4",
+        "bytes": 56331
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "tower--long-term",
+      "parent": "tower",
+      "state": "long-term",
+      "title": "UIUX v1 · 23 · 港城燈塔 · 完整 99 層規劃",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/tower--long-term.html",
+        "sha256": "84324a578d03575f7cba89efa2e17b1c98b9787ed511d5c47c13eb036b7dbe77",
+        "bytes": 27369
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/tower--long-term.png",
+        "sha256": "a7887b50340d1b42cb8ed3919252d6abdf26b9dc4400e67d04e4f5ddf046dc85",
+        "bytes": 110673
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "floor--exposed",
+      "parent": "floor",
+      "state": "exposed",
+      "title": "UIUX v1 · 24 · 樓層詳情 · 核心已暴露",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/floor--exposed.html",
+        "sha256": "bc02bc39afe48695645e3aa05c7a4120a9ff3e488eb755c2185b213353464428",
+        "bytes": 26630
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/floor--exposed.png",
+        "sha256": "7ca5ab9c625ed3842938fc9af5c4a3c48465375663d9c367000624e31ac9d7ae",
+        "bytes": 109613
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "floor--seal-open",
+      "parent": "floor",
+      "state": "seal-open",
+      "title": "UIUX v1 · 24 · 樓層詳情 · 封印已解",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/floor--seal-open.html",
+        "sha256": "d407e67e770979b7dc2cd8d2ff8c28998fa8619c90bd799b2befe114ee59c08c",
+        "bytes": 26614
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/floor--seal-open.png",
+        "sha256": "de8a89990861db614dd8a5344a1622d60c38ea0fd72dba4221aecfe8fe23df83",
+        "bytes": 108103
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "outcome--no-outcome",
+      "parent": "outcome",
+      "state": "no-outcome",
+      "title": "UIUX v1 · 30 · 成果卡 · 誠實留白",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/outcome--no-outcome.html",
+        "sha256": "c9b2c17a1178cc4bb11d15047e999cf69ecca27887766a00f3e530dd178f5691",
+        "bytes": 24296
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/outcome--no-outcome.png",
+        "sha256": "bfe20eb9a984bd201388a02e950b10a2170dba15f3d2bd09b805bd7ac7ef46b5",
+        "bytes": 65124
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "estimate--no-schedule",
+      "parent": "estimate",
+      "state": "no-schedule",
+      "title": "UIUX v1 · 31 · 攻略估時 · 零排程",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/estimate--no-schedule.html",
+        "sha256": "7c4cf0ce47ea407f937b4dc5397661bb18e91e692bd845f843210f63f396ac2c",
+        "bytes": 23690
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/estimate--no-schedule.png",
+        "sha256": "8f31a32f45e206acd4ce2e16a83b75fcc1092d3d9e4a8e4e1e5f6d16b19810a8",
+        "bytes": 48684
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "estimate--initial",
+      "parent": "estimate",
+      "state": "initial",
+      "title": "UIUX v1 · 31 · 攻略估時 · 資料不足",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/estimate--initial.html",
+        "sha256": "ad71bde44145d2a6ba2ebe8c8814f7e60162c2f3b1527028bd89d74b730728de",
+        "bytes": 24235
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/estimate--initial.png",
+        "sha256": "41bb96e20abd19f96ccbfb119d3c86a3ff6d7a84875f5cd3ad0f3605da42fe6a",
+        "bytes": 111717
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "notifications--denied",
+      "parent": "notifications",
+      "state": "denied",
+      "title": "UIUX v1 · 34 · 通知設定 · 權限拒絕",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/notifications--denied.html",
+        "sha256": "d81f7d26a8b2561b9cb181cc7d577f529ffcd900e4bba14d9cea1b8f251c2ca4",
+        "bytes": 24186
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/notifications--denied.png",
+        "sha256": "395dc44424ff55c1f6903c2da6bc4de329382752aa48e088446f7e4cf9fbd6c0",
+        "bytes": 60624
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "notifications--unsupported",
+      "parent": "notifications",
+      "state": "unsupported",
+      "title": "UIUX v1 · 34 · 通知設定 · 裝置不支援",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/notifications--unsupported.html",
+        "sha256": "abeb73b9e57b7a86087fbf130c0d6e8cb104568a53f9f96459b0d810c624b85f",
+        "bytes": 24172
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/notifications--unsupported.png",
+        "sha256": "138a1848ae439789f33f7dfe403ef41d4500d0d0eab1bfdff3054211582ccf85",
+        "bytes": 60395
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    },
+    {
+      "id": "sync--conflict",
+      "parent": "sync",
+      "state": "conflict",
+      "title": "UIUX v1 · 35 · 離線與同步中心 · 需要檢視的衝突",
+      "source_html": {
+        "path": "design/stitch/prepared/exceptions/sync--conflict.html",
+        "sha256": "99d0375ca44cadaf8a4a7b79e94e8b043025dc72aed899a54bceaf57e25ffb29",
+        "bytes": 24218
+      },
+      "reference_png": {
+        "path": "design/uiux/screenshots/sync--conflict.png",
+        "sha256": "da896aaa4ac66630090b8665650a5d1f0b6edacf17b0e2fd9f79ef1ca6902f13",
+        "bytes": 70508
+      },
+      "text_match": true,
+      "remote_screen_id": null,
+      "verification": "local_only_not_uploaded"
+    }
+  ]
+}

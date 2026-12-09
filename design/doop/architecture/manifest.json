@@ -1,0 +1,25 @@
+{
+  "canvas": "R_-Vp3eBEY",
+  "page": "架構",
+  "pageId": "gjID8fd9B1",
+  "frames": [
+    {
+      "name": "使用流程圖",
+      "id": "OXmurypuLO",
+      "source": "user-flow.html",
+      "screenshot": "user-flow.png",
+      "width": 1360,
+      "height": 1440,
+      "html_sha256": "0b17c2e085ff8d1ba020ec41179889c30c71acd01359e66917285e549f26298d"
+    },
+    {
+      "name": "系統架構圖",
+      "id": "eeFku4zwFf",
+      "source": "system-architecture.html",
+      "screenshot": "system-architecture.png",
+      "width": 1360,
+      "height": 1190,
+      "html_sha256": "46fbf6ee4a068c7cf08b2d511dca11a1a4f7dd30890f7f2aac5a8c934ccd91b7"
+    }
+  ]
+}
