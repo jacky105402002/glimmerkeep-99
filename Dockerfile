@@ -7,7 +7,7 @@ COPY frontend/ frontend/
 COPY design/uiux/ design/uiux/
 COPY backend/ backend/
 RUN npm --prefix frontend run typecheck && npm --prefix frontend run build && \
-    node --test frontend/tests/journey.test.mjs && npm --prefix backend run build && \
+    node --test frontend/tests/*.test.mjs && npm --prefix backend run build && \
     npm --prefix backend test && npm prune --prefix backend --omit=dev --ignore-scripts --no-fund --no-audit
 
 FROM node:24-alpine

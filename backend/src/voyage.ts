@@ -1,4 +1,4 @@
-import { Body, ConflictException, Controller, ForbiddenException, Get, HttpCode, Param, Post, Req } from '@nestjs/common';
+import { Body, ConflictException, Controller, ForbiddenException, Get, HttpCode, Param, Patch, Post, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { Pool, type PoolClient } from 'pg';
 import { fields, player, sameOrigin, transaction, uuid, valid } from './member.js';
@@ -29,6 +29,12 @@ export const voyageSchema = `
 `;
 const rule = 'nine-member-preview-v1';
 const target = 1500;
+function goalText(input: unknown) {
+  valid(typeof input === 'string' && !/[\u0000-\u001f]/.test(input));
+  const text = input.trim();
+  valid(text.length && [...text].length <= 80);
+  return text;
+}
 type Day = {
   id:string; local_day:string; phase:'ready'|'running'|'paused'|'confirm'|'report';
   elapsed:number; revision:number; receipt:ReturnType<typeof settle> | null;
@@ -81,22 +87,43 @@ export class VoyageController {
     sameOrigin(req);
     fields(body,['request_id','goal','rule_id','player_id']);
     uuid(body.request_id);
-    valid(body.rule_id === rule && typeof body.goal === 'string' && !/[\u0000-\u001f]/.test(body.goal));
-    const goal = body.goal.trim();
-    valid(goal.length && [...goal].length<=80);
+    valid(body.rule_id === rule);
+    const goal = goalText(body.goal);
     return transaction(this.pool, async db => {
       const owner = await player(db,req);
       if (body.player_id !== owner.id) throw new ForbiddenException();
       await db.query('SELECT id FROM players WHERE id=$1 FOR UPDATE',[owner.id]);
-      const {rows:[old]} = await db.query(`SELECT id,goal,request_id,rule_id FROM journeys
-        WHERE player_id=$1 AND archived_at IS NULL`, [owner.id]);
+      const {rows:[old]} = await db.query(`SELECT id,goal,request_id,rule_id,
+        COALESCE(original_goal_hash,sha256(convert_to(goal,'UTF8')))=sha256(convert_to($2::text,'UTF8')) AS same_input
+        FROM journeys WHERE player_id=$1 AND archived_at IS NULL`, [owner.id,goal]);
       if (old) {
-        if (old.request_id !== body.request_id || old.goal !== goal || old.rule_id !== rule) throw new ConflictException();
-        return {id:old.id,goal,rule_id:rule};
+        if (old.request_id !== body.request_id || !old.same_input || old.rule_id !== rule) throw new ConflictException();
+        return {id:old.id,goal:old.goal,rule_id:rule};
       }
       const {rows} = await db.query(`INSERT INTO journeys(player_id,request_id,goal,rule_id,time_zone)
         VALUES ($1,$2,$3,$4,$5) RETURNING id,goal,rule_id`,[owner.id,body.request_id,goal,rule,owner.time_zone]);
       return rows[0];
+    });
+  }
+
+  @Patch(':id/goal')
+  async editGoal(@Req() req:Request, @Param('id') id:string, @Body() body:unknown) {
+    sameOrigin(req);
+    fields(body,['goal','goal_revision']);
+    const goal = goalText(body.goal);
+    const revision = body.goal_revision;
+    valid(typeof revision === 'number' && Number.isSafeInteger(revision) && revision >= 0 && revision < 2147483647);
+    return transaction(this.pool,async db => {
+      await lock(db,req,id);
+      // Keep the creation request idempotent even after an edit. No changes to game progress.
+      const {rows:[result]}=await db.query(`UPDATE journeys SET
+        original_goal_hash=COALESCE(original_goal_hash,sha256(convert_to(goal,'UTF8'))),
+        goal=$2, goal_revision=goal_revision+1
+        WHERE id=$1 AND goal_revision=$3 AND goal<>$2 RETURNING id,goal,goal_revision`,[id,goal,revision]);
+      if (result) return result;
+      const {rows:[current]}=await db.query('SELECT id,goal,goal_revision FROM journeys WHERE id=$1',[id]);
+      if (current.goal===goal) return current;
+      throw new ConflictException({ statusCode:409, current });
     });
   }
 

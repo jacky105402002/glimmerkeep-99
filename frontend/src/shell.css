@@ -55,10 +55,18 @@ body { background: #08161c; color: var(--ink); }
 @keyframes nl-light { from {transform:translateX(-100%)} to {transform:translateX(100%)} }
 @keyframes nl-rise { from {opacity:.3; translate:0 10px} to {opacity:1; translate:0 0} }
 .member .nl-art { height:clamp(145px,25dvh,215px); }
+.member.account-view .nl-art { height:clamp(105px,16dvh,150px); }
+.member.account-view .nl-art img { object-position:50% 48%; }
 .member header button { width:auto; min-height:44px; padding:0 4px; color:var(--gold); }
 .member .identity,.member .my-goal,.member .member-error { margin:14px var(--edge) 0; overflow-wrap:anywhere; }
 .member .identity { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; font-size:13px; color:#f1d9ad; }
 .member .my-goal { padding-left:12px; border-left:2px solid var(--gold); line-height:1.6; }
+.member .goal-row { display:flex; gap:10px; align-items:center; justify-content:space-between; margin:6px var(--edge) 0; }
+.member .goal-row .my-goal { margin:0; min-width:0; }
+.member .goal-row button { color:var(--gold); flex:none; width:auto; padding-inline:0; min-height:44px; font-size:14px; }
+.member .goal-conflict { padding:12px; font-size:14px; line-height:1.6; overflow-wrap:anywhere; border-radius:12px; color:#fcdf9b; background:#0a2029; }
+.member .goal-conflict p { margin-top:6px; color:var(--ink); }
+.member .goal-row + .nl-panel { margin-top:8px; }
 .member .member-error { color:#ffbbab; }
 .member .nl-panel { grid-template-columns:minmax(0,1fr); gap:14px; }
 .member label { display:grid; gap:6px; font-size:14px; color:#f8e9cd; }
@@ -67,3 +75,13 @@ body { background: #08161c; color: var(--ink); }
 .member input:focus-visible { outline:2px solid var(--gold); }
 .member button:disabled { opacity:.65; }
 .member .nl-clock { font-size:clamp(38px,12vw,52px); }
+.member-tools { display:flex; gap:10px; align-items:center; }
+.member-tools button { font-size:14px; min-width:44px; }
+.member .account-divider { height:1px; background:#36505a; }
+.member .field-problem { color:#ffbbab; font-size:14px; }
+.member .member-notice { margin:18px var(--edge) 0; line-height:1.6; color:var(--gold); }
+.member .recovery-code {
+  user-select:all; overflow-wrap:anywhere; color:#ffde99; background:#0a2029;
+  padding:14px; border:1px dashed #ae915a; border-radius:12px;
+  font:600 17px/1.9 ui-monospace,monospace; letter-spacing:.04em;
+}
