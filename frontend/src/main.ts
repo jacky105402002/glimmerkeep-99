@@ -1,4 +1,5 @@
 import { FirstLight } from './first-light.js';
+import { Member } from './member.js';
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
@@ -73,13 +74,14 @@ function Welcome({ view }: { view: View }) {
     h('p', { className: 'kicker' }, '從一個小小的約定開始'),
     h('h1', null, '把在意的事，', h('br'), '慢慢做成。'),
     h('p', { className: 'lead' }, '不是每天都要做到很多。選一件值得的事，讓今天的實踐，點亮港城的一盞燈。'),
+    h('a', { className: 'primary', href: '#member' }, '會員旅程 · 登入或註冊', h(Icon, { name: 'arrow', paths: view.icons })),
     h('a', { className: 'voyage-invite', href: '#nine' },
       h('small', null, '九燈初航　／　第一關試玩'),
       h('strong', null, '挑戰晚鐘守衛', h(Icon, { name: 'arrow', paths: view.icons }))),
     h('div', { className: 'actions' },
-      h('a', { className: 'primary', href: '#goal' }, '建立我的旅程', h(Icon, { name: 'arrow', paths: view.icons })),
+      h('a', { className: 'secondary', href: '#goal' }, '建立我的旅程（本機體驗）', h(Icon, { name: 'arrow', paths: view.icons })),
       h('a', { className: 'secondary', href: '#today' }, '先看看今天的樣子')),
-    h('p', { className: 'footnote center' }, '本機體驗 · 資料保存在這個瀏覽器'));
+    h('p', { className: 'footnote center' }, '快速試玩與舊版旅程僅存於此瀏覽器'));
 }
 
 function ReportForm({ view }: { view: View }) {
@@ -137,8 +139,10 @@ const root = createRoot(document.getElementById('root')!);
 Object.assign(window, {
   GlimmerkeepClient: { draw: (view: View) => {
     const nine = location.hash === '#nine';
+    const member = location.hash === '#member';
+    if (member) document.title = '會員旅程 · 九燈初航';
     if (nine) document.title = '九燈初航 · 晚鐘守衛';
-    flushSync(() => root.render(nine ? h(FirstLight) : h(App, { view })));
+    flushSync(() => root.render(member ? h(Member) : nine ? h(FirstLight) : h(App, { view })));
   } }
 });
 const screensModule = './shared-screens.js';

@@ -54,3 +54,16 @@ body { background: #08161c; color: var(--ink); }
 }
 @keyframes nl-light { from {transform:translateX(-100%)} to {transform:translateX(100%)} }
 @keyframes nl-rise { from {opacity:.3; translate:0 10px} to {opacity:1; translate:0 0} }
+.member .nl-art { height:clamp(145px,25dvh,215px); }
+.member header button { width:auto; min-height:44px; padding:0 4px; color:var(--gold); }
+.member .identity,.member .my-goal,.member .member-error { margin:14px var(--edge) 0; overflow-wrap:anywhere; }
+.member .identity { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; font-size:13px; color:#f1d9ad; }
+.member .my-goal { padding-left:12px; border-left:2px solid var(--gold); line-height:1.6; }
+.member .member-error { color:#ffbbab; }
+.member .nl-panel { grid-template-columns:minmax(0,1fr); gap:14px; }
+.member label { display:grid; gap:6px; font-size:14px; color:#f8e9cd; }
+.member input { width:100%; min-width:0; padding:13px; border:1px solid #52707c; background:#0b212b; color:#fff; border-radius:10px; font-size:16px; }
+.member input::placeholder { color:#9ab5bf; }
+.member input:focus-visible { outline:2px solid var(--gold); }
+.member button:disabled { opacity:.65; }
+.member .nl-clock { font-size:clamp(38px,12vw,52px); }

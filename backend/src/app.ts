@@ -7,11 +7,13 @@ import { timingSafeEqual } from 'node:crypto';
 import { resolve } from 'node:path';
 import helmet from 'helmet';
 import { Pool } from 'pg';
+import { MemberController, memberSchema } from './member.js';
+import { VoyageController, voyageSchema } from './voyage.js';
 
 const rule = 'nine-first-demo-v1';
 
 export async function initialize(db: Pool) {
-  // Trial content only. Never import client saves or grant rewards.
+  // Additive tables. Member journeys never import trial saves.
   await db.query(`
     CREATE TABLE IF NOT EXISTS trial_floors (
       rule_id text PRIMARY KEY,
@@ -21,6 +23,8 @@ export async function initialize(db: Pool) {
     INSERT INTO trial_floors VALUES
       ('nine-first-demo-v1', '晚鐘守衛', '總想等準備好了再開始？今天，先翻開第一頁。')
       ON CONFLICT (rule_id) DO NOTHING;
+    ${memberSchema}
+    ${voyageSchema}
   `);
 }
 
@@ -65,7 +69,7 @@ export async function createApp(db: Pool, password: string | undefined) {
     throw new Error('Missing preview access configuration');
   }
   const app = await NestFactory.create<NestExpressApplication>({
-    module: Application, controllers: [GameController], providers: [{ provide: Pool, useValue: db }]
+    module: Application, controllers: [GameController, MemberController, VoyageController], providers: [{ provide: Pool, useValue: db }]
   }, { logger: false });
   app.use(helmet({ contentSecurityPolicy: { directives: {
     'upgrade-insecure-requests': null, 'frame-ancestors': ["'none'"]

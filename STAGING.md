@@ -1,6 +1,10 @@
 # 99 微光成塔 · 九燈初航測試版
 
-第一關可以試玩。進度存在瀏覽器 IndexedDB，尚無會員、伺服器結算與跨裝置同步。請勿填寫敏感資訊。版本以 Git commit 為準。
+## 會員旅程
+
+測試站先使用外層 tester 驗證。進入 /#member 後，以測試代號和一組專用密碼註冊，寫下範例目標。請勿填寫個人資料、真實密碼或敏感資訊。帳號與目標存於測試資料庫，限一段進行中的旅程，暫無自助刪除、密碼找回或改目標功能。換裝置可用相同會員帳號讀回。登入有效期七天，登出只撤銷本次登入。
+
+會員使用伺服器計時，關閉網頁仍計時，休息請先暫停。專注結束後先確認，必要時返回接續。每個當地日期一張學習主卡，跨日未完成的計時沿用原場次。日結後下次登入取回當天結果。第一關完成後可重看首通。所有遊戲數值限測試。/#nine 仍是可快轉、單一瀏覽器 IndexedDB 試玩，進度完全分開。
 
 ## 開發與測試
 
@@ -8,7 +12,9 @@
 - 本機 Postgres 18 使用私有網路及命名磁碟。停止服務執行 `docker compose stop`，磁碟保留。
 - 建置時使用 Node 24、React 19、TypeScript、esbuild 與 NestJS。Docker 先驗證前端型別、規則測試和 API 測試，再只封裝執行檔和後端正式依賴。
 - 本機回歸測試設定 FRONTEND_BASE_URL=http://127.0.0.1:3099 、CHROMIUM_PATH，使用 Python Playwright 依序執行 frontend/tests/verify_first_light.py 與 frontend/scripts/verify.py。
-- 連線 GET /api/health 驗證第一關文案是否可讀，回傳版本和狀態。GET /api/v1/trial/first-light 讀取專屬測試庫 trial_floors。重啟僅建立缺少的表與預設列。未提供玩家寫入介面。
+- 連線 GET /api/health 驗證第一關文案是否可讀，回傳版本和狀態。GET /api/v1/trial/first-light 讀取專屬測試庫 trial_floors。啟動會新增缺少的會員、旅程、每日場次、事件和首通表。首次更新前請確認資料庫為獨立測試庫。
+- /api/v1 下 POST auth/register、auth/login、auth/logout，GET me，POST journeys，GET journeys/:id/today，POST journeys/:id/events。會員寫入使用同源 JSON 與 X-Glimmerkeep: member，登入憑證為 HttpOnly cookie。日報由伺服器依場次與事件版號交易產生，沒有直接提交秒數或上傳快轉存檔的介面。
+- 執行 node backend/test/member.integration.mjs 僅連本機 Compose，產生隨機測試帳號並對該批測試場次設定邊界時間。frontend/tests/verify_member.py 使用 Playwright 開啟兩個獨立瀏覽器環境，會建立測試資料。請勿用於正式環境。
 
 ## 測試站
 
