@@ -1,0 +1,17 @@
+**
+!Dockerfile
+!frontend/package*.json
+!frontend/tsconfig.json
+!frontend/index.html
+!frontend/src/*
+!frontend/assets/first-light/*.webp
+!frontend/scripts/build.mjs
+!frontend/tests/journey.test.mjs
+!backend/package*.json
+!backend/tsconfig.json
+!backend/src/*.ts
+!backend/test/*.mjs
+!design/uiux/app.js
+!design/uiux/style.css
+!design/uiux/assets/harbor.svg
+!design/uiux/assets/icons/light.svg

@@ -1,0 +1,43 @@
+name: gk99-local
+services:
+  db:
+    image: postgres:18.3-bookworm
+    environment:
+      POSTGRES_USER: gk99
+      POSTGRES_DB: gk99_local
+      POSTGRES_PASSWORD: ${GK99_LOCAL_PASSWORD:-local-development-only}
+    volumes:
+      - game-data:/var/lib/postgresql
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "gk99", "-d", "gk99_local"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  frontend:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGUSER: gk99
+      PGDATABASE: gk99_local
+      PGHOST: db
+      PGPASSWORD: ${GK99_LOCAL_PASSWORD:-local-development-only}
+    ports: ["127.0.0.1:${GK99_PORT:-3099}:8080"]
+    networks: [default, private]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 30s
+      start_period: 10s
+      start_interval: 2s
+      timeout: 5s
+      retries: 3
+volumes:
+  game-data:
+networks:
+  private:
+    internal: true
