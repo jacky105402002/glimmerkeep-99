@@ -1,4 +1,5 @@
 """Touch regression on isolated test accounts. No saved credentials or recovery-code screenshots."""
+import base64
 import os
 import secrets
 import sys
@@ -7,10 +8,19 @@ from playwright.sync_api import sync_playwright, expect
 
 base = os.environ.get('FRONTEND_BASE_URL','http://127.0.0.1:3099').rstrip('/')
 preview = os.environ.pop('GK99_CHECK_PASSWORD','')
-assert base == ('https://gk99-web-gk99-staging.up.railway.app' if preview else 'http://127.0.0.1:3099')
+if base != ('https://gk99-web-gk99-staging.up.railway.app' if preview else 'http://127.0.0.1:3099'):
+    raise ValueError('Unexpected test origin')
 auth = {'http_credentials':{'username':'tester','password':preview,'origin':base}} if preview else {}
 captures = os.environ.get('GK99_CAPTURE') if not preview else None
 expect.set_options(timeout=15000)
+
+def webkit_preview(route):
+    # Windows WebKit does not answer the HTTP Basic challenge in this profile.
+    # Authenticate only the fixed HTTPS staging origin. Keep browser cookie handling.
+    if not route.request.url.startswith(base+'/'):
+        return route.abort()
+    token = base64.b64encode(('tester:'+preview).encode()).decode('ascii')
+    route.continue_(headers={**route.request.headers,'Authorization':'Basic '+token})
 
 def tap(p, label):
     button = p.get_by_role('button',name=label,exact=True)
@@ -36,7 +46,12 @@ def exercise(browser, descriptor, device, zone, width):
     def new():
         settings={**descriptor, 'viewport':{'width':width,'height':812}, 'timezone_id':zone, **auth}
         settings.pop('default_browser_type',None)
+        use_header = preview and browser.browser_type.name == 'webkit'
+        if use_header:
+            settings.pop('http_credentials')
         ctx=browser.new_context(**settings)
+        if use_header:
+            ctx.route('**/*', webkit_preview)
         page=ctx.new_page()
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.set_default_timeout(18000)
