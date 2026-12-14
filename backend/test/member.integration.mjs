@@ -92,6 +92,51 @@ assert.equal(r1.receipt.hp,24);
 assert.equal(fixture("SELECT count(*) FROM first_clears WHERE journey_id='"+j.id+"'"),'1');
 assert.deepEqual(await a(root+'today'),r1);
 await a(root+'events',{...clear,event_id:randomUUID()},409);
+
+// Move only the new fixture's completed days. Keep historical responses byte-for-byte.
+let offset=2;
+function advance() {
+  offset*=3;
+  const shifted=fixture(`UPDATE focus_days f SET local_day=local_day-${offset} FROM journeys j JOIN players p
+    ON j.player_id=p.id WHERE f.journey_id=j.id AND j.id='${j.id}' AND p.id='${player_id}'
+    AND p.handle='${ca.handle}' AND f.phase='report' RETURNING f.id;`);
+  assert.ok(shifted.includes(day.session_id));
+}
+advance();
+day=await a(root+'today');
+assert.deepEqual([day.floor,day.seals,day.required_seals,day.enemy],[2,0,2,20]);
+assert.deepEqual(await a(root+'events',clear),r1);
+await a(root+'events',{...event('start'),floor:2},422);
+await send('start');
+await send('finish');
+setElapsed(1500000,true);
+assert.equal((await a(root+'today')).session_id,day.session_id);
+const unlock=event('report');
+const firstSeal=await a(root+'events',unlock);
+assert.deepEqual([firstSeal.seals,firstSeal.enemy,firstSeal.receipt.award],[1,10,null]);
+assert.equal(fixture("SELECT count(*) FROM first_clears WHERE journey_id='"+j.id+"'"),'1');
+day=await a(root+'today');
+assert.equal(day.seals,1);
+await send('start');await send('finish');await send('unknown');
+assert.equal(day.seals,1);
+assert.deepEqual(await a(root+'today'),day);
+advance();
+day=await a(root+'today');
+await send('start');await send('finish');setElapsed(1499000,true);await send('report');
+assert.deepEqual([day.hp,day.seals,day.enemy],[20,1,10]);
+day=await a(root+'today');
+await send('start');await send('finish');setElapsed(1500000);
+const finish=event('report');
+const [left,right]=await Promise.all([a(root+'events',finish),a(root+'events',finish)]);
+assert.deepEqual(left,right);
+assert.deepEqual([left.receipt.award,left.receipt.returning,left.seals,left.enemy,left.hp,left.max_hp],
+  ['守夜燈芯',true,2,0,26,26]);
+await a(root+'events',{...finish,event_id:randomUUID()},409);
+assert.deepEqual(await a(root+'events',unlock),firstSeal);
+assert.equal(fixture("SELECT string_agg(artifact,',' ORDER BY floor) FROM first_clears WHERE journey_id='"+j.id+"'"),'晨鐘碎片,守夜燈芯');
+advance();
+assert.equal((await a(root+'today')).session_id,left.session_id);
+console.log('PASS merchant next day, overnight, unknown, partial, two seals, unique reward and terminal report');
 await a('auth/logout',{});
 assert.equal((await a('me')).member,null);
 await a(root+'today',undefined,401);

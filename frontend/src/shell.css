@@ -75,6 +75,21 @@ body { background: #08161c; color: var(--ink); }
 .member input:focus-visible { outline:2px solid var(--gold); }
 .member button:disabled { opacity:.65; }
 .member .nl-clock { font-size:clamp(38px,12vw,52px); }
+.merchant-progress,.merchant-progress span { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.merchant-progress { justify-content:space-between; font-size:14px; color:#f8deb2; }
+.merchant-progress i { width:10px; height:10px; border:1px solid #86a8b1; border-radius:2px; transform:rotate(45deg); }
+.merchant-progress .lit,.member .nl-lights .lit { background:#ffda92; border-color:#fff0ca; box-shadow:0 0 12px #ffc763; }
+.merchant-plan { display:grid; gap:10px; }
+.merchant-plan [role=group] { display:grid; grid-template-columns:1.25fr 1fr; gap:8px; }
+.member .merchant-plan button { min-height:44px; height:auto; padding:8px 4px; font-size:14px; color:#d0dfe4; background:#0a2029; border:1px solid #52707c; border-radius:12px; }
+.member .merchant-plan button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+.member .merchant-plan button[aria-pressed=true] { color:#ffdf9e; background:#3b3b31; border-color:var(--gold); }
+.merchant-story { display:grid; gap:7px; border-left:2px solid var(--gold); padding-left:14px; }
+.merchant-story strong { color:var(--gold); }
+@media (prefers-reduced-motion:no-preference) {
+  .member .nl-lights i:nth-child(2).lit { animation:nl-rise .65s .35s both; }
+  .merchant-progress .lit { animation:nl-rise .5s both; }
+}
 .member-tools { display:flex; gap:10px; align-items:center; }
 .member-tools button { font-size:14px; min-width:44px; }
 .member .account-divider { height:1px; background:#36505a; }

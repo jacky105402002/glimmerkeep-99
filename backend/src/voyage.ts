@@ -15,6 +15,7 @@ export const voyageSchema = `
     CHECK ((phase='report')=(receipt IS NOT NULL)),
     UNIQUE(journey_id,local_day), UNIQUE(journey_id,id)
   );
+  ALTER TABLE focus_days ADD COLUMN IF NOT EXISTS floor smallint NOT NULL DEFAULT 1 CHECK(floor IN (1,2));
   CREATE TABLE IF NOT EXISTS focus_events (
     journey_id uuid NOT NULL, event_id uuid NOT NULL, session_id uuid NOT NULL,
     action text NOT NULL, expected_revision integer NOT NULL,
@@ -37,14 +38,26 @@ function goalText(input: unknown) {
 }
 type Day = {
   id:string; local_day:string; phase:'ready'|'running'|'paused'|'confirm'|'report';
-  elapsed:number; revision:number; receipt:ReturnType<typeof settle> | null;
+  floor:1|2; prior_seals:number; elapsed:number; revision:number; receipt:ReturnType<typeof settle> | null;
 };
-export function settle(seconds: number, unknown: boolean, before: number, previousPartial: boolean) {
+const floors = {
+  1:{ required:1, artifact:'晨鐘碎片', clearHp:24 },
+  2:{ required:2, artifact:'守夜燈芯', clearHp:26 }
+} as const;
+
+export function settle(seconds: number, unknown: boolean, before: number, previousPartial: boolean,
+                       floor:1|2=1, priorSeals=0) {
   const result = unknown ? 'unknown' : seconds >= target ? 'success' : 'partial';
-  const clear = result === 'success';
-  return { seconds, result, before, hp: clear ? 24 : unknown ? before : Math.max(0, before - 4),
-    enemy: clear ? 0 : 10, seals: clear ? 1 : 0, returning: clear && previousPartial,
-    award: clear ? '晨鐘碎片' : null };
+  const rules = floors[floor];
+  const seals = priorSeals + (result==='success' ? 1 : 0);
+  const returning = result==='success' && previousPartial;
+  const clear = result==='success' && seals===rules.required;
+  let hp=before;
+  if (clear) hp=rules.clearHp;
+  else if (result==='partial') hp=Math.max(0,before-4);
+  else if (result==='success') hp=before===0 ? 12 : Math.min(24,before+2+(returning?1:0));
+  return { seconds, result, before, hp, enemy:(rules.required-seals)*10, seals, returning,
+    award: clear ? rules.artifact : null };
 }
 
 async function lock(db: PoolClient, req: Request, id: string) {
@@ -61,19 +74,30 @@ async function current(db: PoolClient, journey: Awaited<ReturnType<typeof lock>>
   const {rows:[{date, stamp}]} = await db.query(`SELECT (ts AT TIME ZONE $1)::date::text AS date, ts::text AS stamp
     FROM (SELECT date_trunc('milliseconds',clock_timestamp()) ts) t`, [journey.time_zone]);
   // Unfinished work stays with its original local day, including across midnight.
+  // A daily success need not clear a floor. Only the last released floor stays on its report.
   const prior = await db.query(`SELECT id FROM focus_days WHERE journey_id=$1 AND
-    (local_day=$2 OR phase IN ('running','paused','confirm') OR receipt->>'result'='success')
+    (local_day=$2 OR phase IN ('running','paused','confirm') OR (floor=2 AND receipt->>'award' IS NOT NULL))
     ORDER BY local_day DESC LIMIT 1`, [journey.id,date]);
-  const id = prior.rows[0]?.id ?? (await db.query(
-    'INSERT INTO focus_days(journey_id,local_day) VALUES($1,$2) RETURNING id',[journey.id,date])).rows[0].id;
-  const {rows:[day]} = await db.query<Day>(`SELECT id,local_day::text,phase,revision,receipt,
+  const id = prior.rows[0]?.id ?? (await db.query(`
+    INSERT INTO focus_days(journey_id,local_day,floor)
+    SELECT $1::uuid,$2::date,CASE WHEN EXISTS(
+      SELECT 1 FROM first_clears WHERE journey_id=$1 AND floor=1
+    ) THEN 2 ELSE 1 END RETURNING id`,[journey.id,date])).rows[0].id;
+  const {rows:[day]} = await db.query<Day>(`SELECT id,local_day::text,phase,revision,receipt,floor,
+    COALESCE((SELECT (p.receipt->>'seals')::int FROM focus_days p
+      WHERE p.journey_id=f.journey_id AND p.floor=f.floor AND p.local_day<f.local_day AND p.phase='report'
+      ORDER BY p.local_day DESC LIMIT 1),0) AS prior_seals,
     (elapsed_ms + COALESCE(GREATEST(0,EXTRACT(epoch FROM ($2::timestamptz-running_since))*1000),0))::float8 AS elapsed
-    FROM focus_days WHERE id=$1`,[id,stamp]);
+    FROM focus_days f WHERE id=$1`,[id,stamp]);
   return {day, stamp};
 }
 
 function view(journey: Awaited<ReturnType<typeof lock>>, day: Day) {
+  const seals=day.receipt?.seals ?? day.prior_seals;
+  const rules=floors[day.floor];
   return {session_id:day.id, local_day:day.local_day, time_zone:journey.time_zone,
+    floor:day.floor, required_seals:rules.required, seals, enemy:(rules.required-seals)*10,
+    max_hp:day.receipt?.award ? rules.clearHp : 24,
     rule_id:journey.rule_id, target_seconds:target, phase:day.phase, revision:day.revision,
     elapsed_ms:day.elapsed, hp:day.receipt?.hp ?? journey.hp, receipt:day.receipt};
 }
@@ -160,10 +184,12 @@ export class VoyageController {
       else if ((action==='report'||action==='unknown') && phase==='confirm') {
         const previous=await db.query(`SELECT 1 FROM focus_days WHERE journey_id=$1
           AND local_day=$2::date-1 AND receipt->>'result'='partial'`, [id,day.local_day]);
-        day.receipt=settle(Math.floor(day.elapsed/1000),action==='unknown',journey.hp,!!previous.rowCount);
+        day.receipt=settle(Math.floor(day.elapsed/1000),action==='unknown',journey.hp,!!previous.rowCount,
+          day.floor,day.prior_seals);
         day.phase='report';
         await db.query('UPDATE journeys SET hp=$2 WHERE id=$1',[id,day.receipt.hp]);
-        if(day.receipt.award) await db.query('INSERT INTO first_clears VALUES($1,1,$2,$3)',[id,day.id,day.receipt.award]);
+        if(day.receipt.award) await db.query('INSERT INTO first_clears(journey_id,floor,session_id,artifact) VALUES($1,$2,$3,$4)',
+          [id,day.floor,day.id,day.receipt.award]);
       } else throw new ConflictException();
       day.revision++;
       await db.query(`UPDATE focus_days SET phase=$2,elapsed_ms=$3,running_since=$4,revision=$5,receipt=$6

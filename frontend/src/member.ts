@@ -11,10 +11,29 @@ type GoalDraft = { id:string; text:string; revision:number };
 type Day = {
   session_id:string; local_day:string; phase:'ready'|'running'|'paused'|'confirm'|'report';
   revision:number; rule_id:string; target_seconds:number; elapsed_ms:number; hp:number;
+  floor:1|2; required_seals:number; seals:number; enemy:number; max_hp:number;
   receipt: null | {seconds:number; result:'success'|'partial'|'unknown'; before:number; hp:number;
     seals:number; returning:boolean; award:string|null};
 };
 type Credentials = 'login'|'register';
+
+function MerchantPlan() {
+  const [choice,choose]=React.useState(0);
+  const plans=['把手機放到門外','清空桌面'];
+  return h('div',{className:'merchant-plan'},
+    h('div',{role:'group','aria-label':'今天想試哪種方法？'},plans.map((plan,i)=>
+      h('button',{type:'button',key:plan,'aria-pressed':choice===i,onClick:()=>choose(i)},plan))),
+    h('p',{className:'nl-note','aria-live':'polite'},choice===0
+      ? '按下開始後，把手機放遠。關閉網頁也會繼續計時。'
+      : '關掉通知，桌上只留要讀的那本書。離開前記得暫停。'));
+}
+
+function merchantProgress(d:Day) {
+  return h('div',{className:'merchant-progress'},
+    h('span',null,'商人 '+d.enemy+' HP'),
+    h('span',null,'主卡封印 '+d.seals+' / '+d.required_seals,
+      [1,2].map(i=>h('i',{key:i,className:i<=d.seals?'lit':'','aria-hidden':true}))));
+}
 
 async function api<T>(path:string, body?:object, method='POST'): Promise<T> {
   const res=await fetch('./api/v1/'+path, {
@@ -42,6 +61,7 @@ export function Member() {
   const loadedPlayer=React.useRef<string>(undefined);
   const pending=React.useRef<{path:string; body:object; key:string} | null>(null);
   const member=me?.member, journey=me?.journey;
+  const merchant=day?.floor===2;
   const running=day?.phase==='running';
   const seconds=day ? Math.floor((day.elapsed_ms + (running ? Math.max(0,now-saved) : 0))/1000) : 0;
 
@@ -193,19 +213,33 @@ export function Member() {
   function actionPanel(d:Day){
     const r=d.receipt, ready=d.phase==='ready', confirm=d.phase==='confirm';
     const reached=seconds>=d.target_seconds;
+    const title=r?.award ? (merchant?'第二盞燈亮了':'第一盞燈亮了')
+      : r?.result==='success'?'第一道封印解開了':r?.result==='partial'?'你已經開始了':'今天先留白';
     if (r) return h('section',{className:'nl-panel'},
       h('small',null,d.local_day+'　／　日報已保存'),
-      h('h2',null,r.award?'第一盞燈亮了':r.result==='partial'?'你已經開始了':'今天先留白'),
-      note('專注 '+clock(r.seconds)+'　·　生命 '+r.before+' → '+r.hp+' HP　·　封印 '+r.seals+' / 1'),
-      r.returning && note('回歸反制成功。你回來了，這次守衛沒能攔住你。'),
+      h('h2',null,title),
+      note('專注 '+clock(r.seconds)+'　·　生命 '+r.before+' → '+r.hp+' HP'+(merchant?'':'　·　封印 '+r.seals+' / 1')),
+      merchant && merchantProgress(d),
+      r.returning && note('回歸反制成功。你回來了，這次守關者沒能攔住你。'),
       r.award ? h(React.Fragment,null,h('strong',null,'已收藏　'+r.award),
-        h('div',{className:'nl-lights','aria-label':'第一章已點亮一盞燈'},Array.from({length:9},(_,key)=>h('i',{key}))),
-        note('港口響起第一聲鐘。守衛把鐘繩交給你，霧港商人將在下一關等你。'))
+        h('div',{className:'nl-lights',role:'img','aria-label':merchant?'第一章已點亮兩盞燈':'第一章已點亮一盞燈'},
+          Array.from({length:9},(_,key)=>h('i',{key,className:key<(merchant?2:1)?'lit':''}))),
+        merchant ? h(React.Fragment,null,
+          note('生命上限提升 2 點，已回滿至 26 HP。'),
+          h('div',{className:'merchant-story'},h('strong',null,'空下來的桌子'),
+            note('商人把琳瑯滿目的貨物收進抽屜，桌上只留一盞燈。你發現那本書其實一直都在。')),
+          note('第三層「灰燼騎士」尚未開放，燈塔會為你留住這兩盞光。'))
+          : note('港口響起第一聲鐘。守衛把鐘繩交給你。明天，去找第二層的霧港商人。'))
+        : r.result==='success'?note('明天再專注 25 分鐘，就能解開第二道封印，獲得守夜燈芯。')
         : note(r.result==='partial'?'這一小段也算數。明天再翻開一頁吧。':'不扣生命，也不計入通關。明天可以重新挑戰。'),
       button('重新讀取今日進度',()=>void run(load),'secondary'));
     return h('section',{className:'nl-panel'},
       h('small',null,d.local_day+'　／　學習主卡'),
-      h('h2',null,ready?'先翻開一頁就好':confirm?'確認今天的專注':'專注學習　·　25 分鐘'),
+      h('h2',null,ready?(merchant?'今天，少一個干擾':'先翻開一頁就好'):confirm?'確認今天的專注':'專注學習　·　25 分鐘'),
+      merchant && merchantProgress(d),
+      ready && merchant ? h(React.Fragment,null,
+        note(d.seals?'再專注 25 分鐘，就能收下守夜燈芯。':'每天專注 25 分鐘，累積兩個達標日就能通關。'),
+        h(MerchantPlan,{key:d.session_id})) :
       ready?h(React.Fragment,null,note('守衛 10 HP　·　主卡封印 0 / 1'),
         note('給自己 25 分鐘。關閉網頁仍會計時，離開前記得暫停。')):
         h(React.Fragment,null,h('div',{role:'timer',className:'nl-clock'},clock(seconds)),
@@ -236,6 +270,7 @@ export function Member() {
           signedOut();setNotice('密碼已更新。請用新密碼登入，再建立新的復原碼。');
         }
       },settings)});
+  const art=day?.receipt?.award?(merchant?'relic1':'relic0'):merchant?'merchant':journey?'warden':'harbor';
   return h('main',{className:'nl member'+(security?' account-view':day?.receipt?.award?' nl-clear':''),'aria-busy':busy},
     h('header',null,h('a',{href:'#welcome'},'‹　九燈初航'),
       member ? h('div',{className:'member-tools'},
@@ -246,11 +281,11 @@ export function Member() {
       h('img',{src:'./first-light/harbor.webp',alt:''}),
       h('div',null,h('small',null,'九燈初航　／　會員旅程'),h('h1',null,member?'帳號設定':'找回旅程'))) :
     h('div',{className:'nl-art'},
-      h('img',{src:'./first-light/'+(day?.receipt?.award?'relic0':journey?'warden':'harbor')+'.webp',alt:''}),
-      h('div',null,h('small',null,journey?'第一層　／　建立習慣':'微光成塔　／　九燈初航'),
-        h('h1',null,journey?'晚鐘守衛':member?'你的第一段旅程':'回到燈火旁'))),
+      h('img',{src:'./first-light/'+art+'.webp',alt:''}),
+      h('div',null,h('small',null,merchant?'第二層　／　建立習慣':journey?'第一層　／　建立習慣':'微光成塔　／　九燈初航'),
+        h('h1',null,merchant?'霧港商人':journey?'晚鐘守衛':member?'你的第一段旅程':'回到燈火旁'))),
     member && h('div',{className:'identity'},h('span',null,member.handle+' · '+timeZoneLabel(member.time_zone)),
-      !security && day && h('span',null,'♡ '+day.hp+' / 24')),
+      !security && day && h('span',null,'♡ '+day.hp+' / '+(day.max_hp??24))),
     security && running && h('p',{className:'member-notice'},'專注仍在計時，返回旅程即可暫停。'),
     !security && goalPanel(),
     notice && h('p',{className:'member-notice',role:'status'},notice),
