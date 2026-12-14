@@ -28,19 +28,22 @@ export const memberSchema = `
     goal text NOT NULL CHECK(char_length(goal) BETWEEN 1 AND 80),
     rule_id text NOT NULL, time_zone text NOT NULL,
     started_at timestamptz NOT NULL DEFAULT now(), archived_at timestamptz,
-    hp smallint NOT NULL DEFAULT 24 CONSTRAINT journeys_hp_preview_check CHECK(hp BETWEEN 0 AND 26),
+    hp smallint NOT NULL DEFAULT 24 CONSTRAINT journeys_hp_chapter_check CHECK(hp BETWEEN 0 AND 32),
     UNIQUE(player_id,request_id)
   );
   CREATE UNIQUE INDEX IF NOT EXISTS active_journey ON journeys(player_id) WHERE archived_at IS NULL;
   ALTER TABLE journeys ADD COLUMN IF NOT EXISTS goal_revision integer NOT NULL DEFAULT 0;
   ALTER TABLE journeys ADD COLUMN IF NOT EXISTS original_goal_hash bytea;
-  -- Widen the original named check in the same transaction, without rewriting HP.
+  ALTER TABLE journeys ADD COLUMN IF NOT EXISTS equipped smallint NOT NULL DEFAULT 0 CHECK(equipped BETWEEN 0 AND 9);
+  ALTER TABLE journeys ADD COLUMN IF NOT EXISTS reflection text NOT NULL DEFAULT '' CHECK(char_length(reflection)<=180);
+  ALTER TABLE journeys ADD COLUMN IF NOT EXISTS chapter_revision integer NOT NULL DEFAULT 0;
   DO $migration$
   BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='journeys'::regclass
-                   AND conname='journeys_hp_preview_check') THEN
-      ALTER TABLE journeys ADD CONSTRAINT journeys_hp_preview_check CHECK(hp BETWEEN 0 AND 26);
+                   AND conname='journeys_hp_chapter_check') THEN
+      ALTER TABLE journeys ADD CONSTRAINT journeys_hp_chapter_check CHECK(hp BETWEEN 0 AND 32);
       ALTER TABLE journeys DROP CONSTRAINT IF EXISTS journeys_hp_check;
+      ALTER TABLE journeys DROP CONSTRAINT IF EXISTS journeys_hp_preview_check;
     END IF;
   END $migration$;
 `;

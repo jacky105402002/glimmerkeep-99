@@ -57,6 +57,11 @@ with sync_playwright() as pw:
     click(first,'建立會員旅程')
     expect(first.locator('main')).to_contain_text('讀完第一本日文小說')
     check(first,'goal')
+    click(first,'燈塔')
+    expect(first.locator('.chapter-grid .locked')).to_have_count(8)
+    click(first,'查看神器卡冊')
+    expect(first.locator('.chapter-grid .owned')).to_have_count(0)
+    click(first,'回到今天')
     click(first,'開始專注')
     expect(first.get_by_role('timer')).not_to_have_text('00:00')
     click(first,'暫停')
@@ -88,4 +93,4 @@ with sync_playwright() as pw:
     click(first,'登出')
     assert not errors,errors
     browser.close()
-    print('PASS member: sign-up, goal, timer, pause, reload, second browser, report, separate logouts, 320/390/430')
+    print('PASS member: sign-up, goal, tower, locked collection, timer, pause, reload, second browser, report, separate logouts, 320/390/430')

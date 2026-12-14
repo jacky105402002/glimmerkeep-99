@@ -15,7 +15,16 @@ export const voyageSchema = `
     CHECK ((phase='report')=(receipt IS NOT NULL)),
     UNIQUE(journey_id,local_day), UNIQUE(journey_id,id)
   );
-  ALTER TABLE focus_days ADD COLUMN IF NOT EXISTS floor smallint NOT NULL DEFAULT 1 CHECK(floor IN (1,2));
+  ALTER TABLE focus_days ADD COLUMN IF NOT EXISTS floor smallint NOT NULL DEFAULT 1;
+  ALTER TABLE focus_days ADD COLUMN IF NOT EXISTS equipped smallint NOT NULL DEFAULT 0 CHECK(equipped BETWEEN 0 AND 9);
+  DO $migration$
+  BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='focus_days'::regclass
+                   AND conname='focus_days_chapter_check') THEN
+      ALTER TABLE focus_days ADD CONSTRAINT focus_days_chapter_check CHECK(floor BETWEEN 1 AND 9);
+      ALTER TABLE focus_days DROP CONSTRAINT IF EXISTS focus_days_floor_check;
+    END IF;
+  END $migration$;
   CREATE TABLE IF NOT EXISTS focus_events (
     journey_id uuid NOT NULL, event_id uuid NOT NULL, session_id uuid NOT NULL,
     action text NOT NULL, expected_revision integer NOT NULL,
@@ -38,36 +47,44 @@ function goalText(input: unknown) {
 }
 type Day = {
   id:string; local_day:string; phase:'ready'|'running'|'paused'|'confirm'|'report';
-  floor:1|2; prior_seals:number; elapsed:number; revision:number; receipt:ReturnType<typeof settle> | null;
+  floor:number; equipped:number; prior:Day['receipt']; yesterday:Day['receipt'];
+  elapsed:number; revision:number; receipt:ReturnType<typeof settle> | null;
 };
-const floors = {
-  1:{ required:1, artifact:'晨鐘碎片', clearHp:24 },
-  2:{ required:2, artifact:'守夜燈芯', clearHp:26 }
-} as const;
+const artifacts=['晨鐘碎片','守夜燈芯','餘燼指環','潮紋披風','定向羅盤','遠航模型','星砂漏斗','風羽筆','初航燈塔'];
+const required=(floor:number)=>Math.min(floor,4);
+const capacity=(owned:number)=>24+Math.floor(owned/2)*2;
+const attackBonus=(owned:number)=>Math.ceil(owned/2);
 
-export function settle(seconds: number, unknown: boolean, before: number, previousPartial: boolean,
-                       floor:1|2=1, priorSeals=0) {
-  const result = unknown ? 'unknown' : seconds >= target ? 'success' : 'partial';
-  const rules = floors[floor];
-  const seals = priorSeals + (result==='success' ? 1 : 0);
-  const returning = result==='success' && previousPartial;
-  const clear = result==='success' && seals===rules.required;
+export function settle(seconds:number, unknown:boolean, before:number, previousPartial:boolean,
+                       floor=1, priorSeals=0, priorEnemy=(required(floor)-priorSeals)*10,
+                       previousCombo=0, equipped=0) {
+  const success=!unknown && seconds>=target;
+  const result=unknown?'unknown':success?'success':'partial';
+  const seals=priorSeals+Number(success);
+  const returning=success && previousPartial;
+  const combo=success ? previousCombo+1 : 0;
+  const base=Math.floor(10*(100+attackBonus(floor-1))/100);
+  const attack=success ? base+(combo>=7?4:combo>=3?2:0)+(combo===3 && equipped===3?2:0) : 0;
+  // Excess damage never replaces a missing day.
+  const enemy=Math.max(seals===required(floor)?0:1,priorEnemy-attack);
+  const clear=success && enemy===0 && seals===required(floor);
+  const cap=capacity(floor-1);
   let hp=before;
-  if (clear) hp=rules.clearHp;
-  else if (result==='partial') hp=Math.max(0,before-4);
-  else if (result==='success') hp=before===0 ? 12 : Math.min(24,before+2+(returning?1:0));
-  return { seconds, result, before, hp, enemy:(rules.required-seals)*10, seals, returning,
-    award: clear ? rules.artifact : null };
+  if(clear) hp=capacity(floor);
+  else if(result==='partial') hp=Math.max(0,before-(equipped===4?2:4));
+  else if(success) hp=before===0 ? Math.ceil(cap/2) : Math.min(cap,before+2+Number(returning)+Number(equipped===2));
+  return {seconds,result,before,hp,enemy,seals,returning,combo,attack,equipped,
+    award:clear?artifacts[floor-1]:null};
 }
 
 async function lock(db: PoolClient, req: Request, id: string) {
   const owner = await player(db, req);
   uuid(id);
-  const { rows } = await db.query(`SELECT id,hp,time_zone,rule_id FROM journeys
+  const { rows } = await db.query(`SELECT id,hp,time_zone,rule_id,equipped,chapter_revision,reflection FROM journeys
     WHERE id=$1 AND player_id=$2 AND archived_at IS NULL FOR UPDATE`, [id,owner.id]);
   if (!rows[0]) throw new ForbiddenException();
   if (rows[0].rule_id !== rule) throw new ConflictException();
-  return rows[0] as { id:string; time_zone:string; hp:number; rule_id:string };
+  return rows[0] as { id:string; time_zone:string; hp:number; rule_id:string; equipped:number; chapter_revision:number; reflection:string };
 }
 
 async function current(db: PoolClient, journey: Awaited<ReturnType<typeof lock>>) {
@@ -76,30 +93,43 @@ async function current(db: PoolClient, journey: Awaited<ReturnType<typeof lock>>
   // Unfinished work stays with its original local day, including across midnight.
   // A daily success need not clear a floor. Only the last released floor stays on its report.
   const prior = await db.query(`SELECT id FROM focus_days WHERE journey_id=$1 AND
-    (local_day=$2 OR phase IN ('running','paused','confirm') OR (floor=2 AND receipt->>'award' IS NOT NULL))
+    (local_day=$2 OR phase IN ('running','paused','confirm') OR (floor=9 AND receipt->>'award' IS NOT NULL))
     ORDER BY local_day DESC LIMIT 1`, [journey.id,date]);
   const id = prior.rows[0]?.id ?? (await db.query(`
     INSERT INTO focus_days(journey_id,local_day,floor)
-    SELECT $1::uuid,$2::date,CASE WHEN EXISTS(
-      SELECT 1 FROM first_clears WHERE journey_id=$1 AND floor=1
-    ) THEN 2 ELSE 1 END RETURNING id`,[journey.id,date])).rows[0].id;
-  const {rows:[day]} = await db.query<Day>(`SELECT id,local_day::text,phase,revision,receipt,floor,
-    COALESCE((SELECT (p.receipt->>'seals')::int FROM focus_days p
-      WHERE p.journey_id=f.journey_id AND p.floor=f.floor AND p.local_day<f.local_day AND p.phase='report'
-      ORDER BY p.local_day DESC LIMIT 1),0) AS prior_seals,
+    SELECT $1::uuid,$2::date,COALESCE(max(floor),0)+1 FROM first_clears WHERE journey_id=$1
+    RETURNING id`,[journey.id,date])).rows[0].id;
+  const {rows:[day]} = await db.query<Day>(`SELECT id,local_day::text,phase,revision,receipt,floor,equipped,
+    (SELECT p.receipt FROM focus_days p WHERE p.journey_id=f.journey_id AND p.floor=f.floor
+      AND p.local_day<f.local_day AND p.phase='report' ORDER BY p.local_day DESC LIMIT 1) AS prior,
+    (SELECT p.receipt FROM focus_days p WHERE p.journey_id=f.journey_id AND p.local_day=f.local_day-1) AS yesterday,
     (elapsed_ms + COALESCE(GREATEST(0,EXTRACT(epoch FROM ($2::timestamptz-running_since))*1000),0))::float8 AS elapsed
     FROM focus_days f WHERE id=$1`,[id,stamp]);
   return {day, stamp};
 }
 
 function view(journey: Awaited<ReturnType<typeof lock>>, day: Day) {
-  const seals=day.receipt?.seals ?? day.prior_seals;
-  const rules=floors[day.floor];
+  const last=day.receipt ?? day.prior;
+  const owned=day.floor-1+Number(Boolean(day.receipt?.award));
   return {session_id:day.id, local_day:day.local_day, time_zone:journey.time_zone,
-    floor:day.floor, required_seals:rules.required, seals, enemy:(rules.required-seals)*10,
-    max_hp:day.receipt?.award ? rules.clearHp : 24,
+    floor:day.floor, required_seals:required(day.floor), seals:last?.seals??0,
+    enemy:last?.enemy??required(day.floor)*10, max_hp:capacity(owned),
+    equipped:day.phase==='ready'?journey.equipped:day.equipped,
     rule_id:journey.rule_id, target_seconds:target, phase:day.phase, revision:day.revision,
     elapsed_ms:day.elapsed, hp:day.receipt?.hp ?? journey.hp, receipt:day.receipt};
+}
+
+async function chapter(db:PoolClient, journey:Awaited<ReturnType<typeof lock>>) {
+  const {rows:clears}=await db.query<{floor:number;artifact:string;day:string}>(`SELECT c.floor,c.artifact,f.local_day::text AS day
+    FROM first_clears c JOIN focus_days f ON f.id=c.session_id AND f.journey_id=c.journey_id
+    WHERE c.journey_id=$1 ORDER BY c.floor`,[journey.id]);
+  const {rows:[stats]}=await db.query<{successes:number;returns:number}>(`SELECT count(*) FILTER(WHERE receipt->>'result'='success')::int AS successes,
+    count(*) FILTER(WHERE receipt->>'returning'='true')::int AS returns
+    FROM focus_days WHERE journey_id=$1 AND phase='report'`,[journey.id]);
+  const complete=clears.some(c=>c.floor===9);
+  return {clears,...stats,revision:journey.chapter_revision,equipped:journey.equipped,
+    max_hp:capacity(clears.length),attack_bonus:attackBonus(clears.length),
+    medal:complete?'初航勳章':null,reflection:complete?journey.reflection:null};
 }
 
 @Controller('api/v1/journeys')
@@ -151,6 +181,39 @@ export class VoyageController {
     });
   }
 
+  @Get(':id/chapter')
+  async readChapter(@Req() req:Request,@Param('id') id:string) {
+    return transaction(this.pool,async db=>chapter(db,await lock(db,req,id)));
+  }
+
+  @Patch(':id/chapter')
+  async updateChapter(@Req() req:Request,@Param('id') id:string,@Body() body:unknown) {
+    sameOrigin(req);
+    const wear=!!body && typeof body==='object' && Object.hasOwn(body,'equipped');
+    fields(body,['revision',wear?'equipped':'reflection']);
+    const {revision,equipped,reflection}=body;
+    valid(typeof revision==='number' && Number.isSafeInteger(revision) && revision>=0);
+    return transaction(this.pool,async db=>{
+      const owner=await lock(db,req,id);
+      const current=await chapter(db,owner);
+      if(wear) {
+        valid(typeof equipped==='number' && Number.isInteger(equipped) && equipped>=0 && equipped<=9);
+        if(equipped && !current.clears.some(c=>c.floor===equipped)) throw new ForbiddenException();
+        owner.equipped=equipped;
+      } else {
+        if(!current.medal) throw new ForbiddenException();
+        valid(typeof reflection==='string' && [...reflection].length<=180 && !reflection.includes('\0'));
+        owner.reflection=reflection.trim();
+      }
+      if(current.equipped===owner.equipped && current.reflection===(current.medal?owner.reflection:null)) return current;
+      if(revision!==owner.chapter_revision) throw new ConflictException();
+      owner.chapter_revision++;
+      await db.query('UPDATE journeys SET equipped=$2,reflection=$3,chapter_revision=$4 WHERE id=$1',
+        [id,owner.equipped,owner.reflection,owner.chapter_revision]);
+      return chapter(db,owner);
+    });
+  }
+
   @Get(':id/today')
   async today(@Req() req:Request, @Param('id') id:string) {
     return transaction(this.pool,async db => {
@@ -178,22 +241,24 @@ export class VoyageController {
       const {day,stamp} = await current(db,journey);
       if (day.id!==session_id || day.revision!==expected_revision) throw new ConflictException();
       const phase=day.phase;
-      if (action==='start' && (phase==='paused'||phase==='ready')) day.phase='running';
+      if (action==='start' && (phase==='paused'||phase==='ready')) {
+        if(phase==='ready') day.equipped=journey.equipped;
+        day.phase='running';
+      }
       else if ((action==='pause' && phase==='running') || (action==='back' && phase==='confirm')) day.phase='paused';
       else if (action==='finish' && (phase==='paused'||phase==='running')) day.phase='confirm';
       else if ((action==='report'||action==='unknown') && phase==='confirm') {
-        const previous=await db.query(`SELECT 1 FROM focus_days WHERE journey_id=$1
-          AND local_day=$2::date-1 AND receipt->>'result'='partial'`, [id,day.local_day]);
-        day.receipt=settle(Math.floor(day.elapsed/1000),action==='unknown',journey.hp,!!previous.rowCount,
-          day.floor,day.prior_seals);
+        day.receipt=settle(Math.floor(day.elapsed/1000),action==='unknown',journey.hp,
+          day.yesterday?.result==='partial',day.floor,day.prior?.seals,day.prior?.enemy,
+          day.yesterday?.combo,day.equipped);
         day.phase='report';
         await db.query('UPDATE journeys SET hp=$2 WHERE id=$1',[id,day.receipt.hp]);
         if(day.receipt.award) await db.query('INSERT INTO first_clears(journey_id,floor,session_id,artifact) VALUES($1,$2,$3,$4)',
           [id,day.floor,day.id,day.receipt.award]);
       } else throw new ConflictException();
       day.revision++;
-      await db.query(`UPDATE focus_days SET phase=$2,elapsed_ms=$3,running_since=$4,revision=$5,receipt=$6
-        WHERE id=$1`,[day.id,day.phase,day.elapsed,day.phase==='running'?stamp:null,day.revision,day.receipt]);
+      await db.query(`UPDATE focus_days SET phase=$2,elapsed_ms=$3,running_since=$4,revision=$5,receipt=$6,equipped=$7
+        WHERE id=$1`,[day.id,day.phase,day.elapsed,day.phase==='running'?stamp:null,day.revision,day.receipt,day.equipped]);
       const response=view(journey,day);
       await db.query(`INSERT INTO focus_events(journey_id,event_id,session_id,action,expected_revision,response)
         VALUES ($1,$2,$3,$4,$5,$6)`,[id,event_id,session_id,action,expected_revision,response]);

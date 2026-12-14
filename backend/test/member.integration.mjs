@@ -6,8 +6,8 @@ import { execFileSync } from 'node:child_process';
 const base='http://127.0.0.1:3099/api/v1/';
 function client() {
   let cookie='';
-  return async (path, body, expected=200, custom=true) => {
-    const result=await fetch(base+path,{method:body?'POST':'GET',
+  return async (path, body, expected=200, custom=true, method=body?'POST':'GET') => {
+    const result=await fetch(base+path,{method,
       headers:{Cookie:cookie,'Content-Type':'application/json',...(custom?{'X-Glimmerkeep':'member'}:{})},
       body:JSON.stringify(body)});
     assert.equal(result.status,expected,path+' returned '+result.status);
@@ -135,8 +135,28 @@ await a(root+'events',{...finish,event_id:randomUUID()},409);
 assert.deepEqual(await a(root+'events',unlock),firstSeal);
 assert.equal(fixture("SELECT string_agg(artifact,',' ORDER BY floor) FROM first_clears WHERE journey_id='"+j.id+"'"),'晨鐘碎片,守夜燈芯');
 advance();
-assert.equal((await a(root+'today')).session_id,left.session_id);
-console.log('PASS merchant next day, overnight, unknown, partial, two seals, unique reward and terminal report');
+const knight=await a(root+'today');
+assert.deepEqual([knight.floor,knight.hp,knight.max_hp,knight.enemy,knight.seals],[3,26,26,30,0]);
+assert.deepEqual(await a(root+'events',finish),left);
+await b(root+'chapter',undefined,403);
+await b(root+'chapter',{revision:0,equipped:1},403,true,'PATCH');
+await guest(root+'chapter',undefined,401);
+await a(root+'chapter',{revision:0,equipped:3},403,true,'PATCH');
+await a(root+'chapter',{revision:0,reflection:'early'},403,true,'PATCH');
+await a(root+'chapter',{revision:0,equipped:2},403,false,'PATCH');
+const equip=()=>a(root+'chapter',{revision:0,equipped:2},200,true,'PATCH');
+const [eq1,eq2]=await Promise.all([equip(),equip()]);
+assert.deepEqual(eq1,eq2);
+assert.deepEqual([eq1.equipped,eq1.revision,eq1.clears.length,eq1.medal],[2,1,2,null]);
+await a(root+'chapter',{revision:0,equipped:1},409,true,'PATCH');
+day=await a(root+'today');
+await send('start');
+await a(root+'chapter',{revision:1,equipped:1},200,true,'PATCH');
+await send('pause');
+assert.equal(day.equipped,2);
+assert.equal((await a(root+'chapter')).equipped,1);
+console.log('PASS chapter ownership, locked loot, early letter, concurrent equip, stale revision, frozen loadout');
+console.log('PASS merchant next day, overnight, unknown, partial, two seals, unique reward and next floor');
 await a('auth/logout',{});
 assert.equal((await a('me')).member,null);
 await a(root+'today',undefined,401);

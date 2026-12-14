@@ -100,3 +100,41 @@ body { background: #08161c; color: var(--ink); }
   padding:14px; border:1px dashed #ae915a; border-radius:12px;
   font:600 17px/1.9 ui-monospace,monospace; letter-spacing:.04em;
 }
+.chapter-links { display:grid; grid-template-columns:1fr 1fr; margin:0 var(--edge); gap:10px; }
+.chapter-shelf { display:grid; gap:12px; margin:18px var(--edge) 0; }
+.chapter-summary { display:flex; justify-content:space-between; align-items:center; }
+.chapter-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-bottom:5px; }
+.member .chapter-grid button { display:grid; gap:5px; height:auto; min-width:0; padding:0 0 10px;
+  overflow:hidden; color:#fff3d9; background:#102b36; border:1px solid #375361; border-radius:12px; }
+.chapter-grid img { width:100%; aspect-ratio:1.32; object-fit:cover; object-position:50% 32%; }
+.chapter-grid strong { font-size:clamp(13px,3.8vw,16px); letter-spacing:0; }
+.chapter-grid span { font-size:12px; font-weight:400; color:#c1d7dd; letter-spacing:0; }
+.member .chapter-grid .owned { background:linear-gradient(#452d20,#272824); border-color:#af894e; }
+.member .chapter-grid .active { border-color:#94d5e1; box-shadow:0 0 14px #73d5ed26; }
+.chapter-grid .owned span,.member .medal { color:#ffda92; }
+.chapter-grid .locked img { filter:saturate(.35) brightness(.64); }
+.chapter-view .nl-art { height:clamp(124px,19dvh,178px); }
+.chapter-view .letter { background:linear-gradient(150deg,#173949,#12262c 70%); border-color:#87693c; overflow-wrap:anywhere; }
+.letter textarea { resize:vertical; width:100%; padding:12px; color:#fff6e5; font:inherit; font-size:16px;
+  line-height:1.6; background:#091e27; border:1px solid #658393; border-radius:10px; }
+.equipped-token { display:flex; align-items:center; gap:10px; color:#ffdf9e; font-size:14px; }
+.equipped-token img { width:46px; height:46px; object-fit:cover; border:1px solid #af894e; border-radius:50%; }
+.daily-report { position:relative; }
+.sparks { pointer-events:none; position:absolute; inset:0; overflow:hidden; }
+@media (prefers-reduced-motion:no-preference) {
+  .sparks i { position:absolute; top:20%; left:50%; border-radius:50%; width:4px; height:4px; background:#ade8ff;
+    opacity:0; animation:ember-float 1.6s ease-out both; }
+  .sparks.success i { background:#ffdd8d; box-shadow:0 0 8px #ffc155; animation:ember-burst 1.15s ease-out both; }
+  .sparks i:nth-child(1) { --a:0deg; } .sparks i:nth-child(2) { --a:36deg; }
+  .sparks i:nth-child(3) { --a:72deg; } .sparks i:nth-child(4) { --a:108deg; }
+  .sparks i:nth-child(5) { --a:144deg; } .sparks i:nth-child(6) { --a:180deg; }
+  .sparks i:nth-child(7) { --a:216deg; } .sparks i:nth-child(8) { --a:252deg; }
+  .sparks i:nth-child(9) { --a:288deg; } .sparks i:nth-child(10) { --a:324deg; }
+  .member.nl-clear .nl-lights i.lit { animation:nl-rise .55s ease-out both; }
+  .member.nl-clear .nl-lights i.lit:nth-child(n+4) { animation-delay:.25s; }
+  .member.nl-clear .nl-lights i.lit:nth-child(n+7) { animation-delay:.45s; }
+  .member.nl-clear .nl-art img { animation:chapter-reveal .7s ease-out both; }
+}
+@keyframes chapter-reveal { from { opacity:0; transform:perspective(550px) rotateY(65deg); } to {opacity:1;} }
+@keyframes ember-burst { from {opacity:1; transform:rotate(var(--a)) translateY(-16px);} to {opacity:0; transform:rotate(var(--a)) translateY(-158px);} }
+@keyframes ember-float { from {opacity:.55; transform:translateY(38px) rotate(var(--a)) translateX(64px);} to {opacity:0; transform:translateY(-48px) rotate(var(--a)) translateX(64px);} }
