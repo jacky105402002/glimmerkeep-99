@@ -69,19 +69,26 @@ function FocusTimer({ view }: { view: View }) {
 }
 
 function Welcome({ view }: { view: View }) {
-  return h(React.Fragment, null,
-    h('div', { className: 'welcome-hero' }, h('img', { className: 'harbor', src: './harbor.svg', alt: '夜色中的港城燈塔與金色燈光' })),
-    h('p', { className: 'kicker' }, '從一個小小的約定開始'),
-    h('h1', null, '把在意的事，', h('br'), '慢慢做成。'),
-    h('p', { className: 'lead' }, '不是每天都要做到很多。選一件值得的事，讓今天的實踐，點亮港城的一盞燈。'),
-    h('a', { className: 'primary', href: '#member' }, '會員旅程 · 登入或註冊', h(Icon, { name: 'arrow', paths: view.icons })),
-    h('a', { className: 'voyage-invite', href: '#nine' },
-      h('small', null, '九燈初航　／　第一關試玩'),
-      h('strong', null, '挑戰晚鐘守衛', h(Icon, { name: 'arrow', paths: view.icons }))),
-    h('div', { className: 'actions' },
-      h('a', { className: 'secondary', href: '#goal' }, '建立我的旅程（本機體驗）', h(Icon, { name: 'arrow', paths: view.icons })),
-      h('a', { className: 'secondary', href: '#today' }, '先看看今天的樣子')),
-    h('p', { className: 'footnote center' }, '快速試玩與舊版旅程僅存於此瀏覽器'));
+  const arrow = h(Icon, { name: 'arrow', paths: view.icons });
+  return h('div', { className: 'landfall' },
+    h('div', { className: 'welcome-hero' },
+      h('img', { src: './first-light/harbor.webp', alt: '港城入夜，燈塔照亮回港的航道' }),
+      h('span', { className: 'app-brand' }, h(Icon, { name: 'light', paths: view.icons }), '99 微光成塔'),
+      h('div', { className: 'landfall-title' },
+        h('span', null, '第一章　／　九燈初航'),
+        h('h1', null, '把你的人生目標，', h('br'), '變成一場可以破關的冒險。'))),
+    h('p', { className: 'landfall-intro' }, '每天留 25 分鐘給想學的事。完成第一次專注，回報達標，點亮港城的第一盞燈。'),
+    h('a', { className: 'primary', href: '#member', 'aria-describedby': 'member-save' }, '會員旅程 · 登入或註冊', arrow),
+    h('p', { id: 'member-save' }, '用帳號保存進度，換裝置也能繼續。'),
+    h('a', { className: 'voyage-invite', href: '#nine', 'aria-describedby': 'trial-save' },
+      h('small', null, '挑戰晚鐘守衛'),
+      h('strong', null, '免登入試玩第一關', arrow),
+      h('span', { id: 'trial-save' }, '可快轉，僅存於此瀏覽器。', h('br'), '進度不會轉入會員旅程。')),
+    h('details', { className: 'other-voyages' },
+      h('summary', null, '其他體驗'),
+      h('a', { href: '#goal' }, '建立我的旅程（本機體驗）', arrow),
+      h('a', { href: '#today' }, '看看今天的樣子（畫面預覽）', arrow),
+      h('a', { href: '#settings' }, '本機體驗偏好設定', arrow)));
 }
 
 function ReportForm({ view }: { view: View }) {
@@ -124,14 +131,14 @@ function App({ view }: { view: View }) {
   }, [view.route]);
   const submitting = view.scenario === 'submitting';
   return h(React.Fragment, null,
-    h(Header, { paths: view.icons }),
+    view.route !== 'welcome' && h(Header, { paths: view.icons }),
     view.scenario === 'offline' && h('div', { className: 'offline-banner', role: 'status' }, '離線模式 · 此次回報保存在本機'),
     h('main', { ref: main, id: 'screen-content', className: 'app-body', 'data-screen': view.route, 'data-state': view.scenario, tabIndex: -1, 'aria-label': view.title },
       submitting && h('div', { className: 'submit-curtain', role: 'status' }, '正在送出這次回報…',
         h('button', { className: 'inline-button', 'data-action': 'normal' }, '返回')),
       h('div', { inert: submitting },
         h(Screen, { key: view.route, view }))),
-    h(Navigation, { view }),
+    view.route !== 'welcome' && h(Navigation, { view }),
     h('div', { id: 'toast', className: 'toast', role: 'status', 'aria-live': 'polite' }));
 }
 

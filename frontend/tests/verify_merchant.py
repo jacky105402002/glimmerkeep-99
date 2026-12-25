@@ -30,7 +30,9 @@ def exercise(browser, profile, width):
 
     def check(name):
         expect(main).to_have_attribute("aria-busy","false")
-        page.locator(".nl-art img").evaluate("e=>e.decode()")
+        expect(page.locator(".port-city img")).to_be_visible()
+        expect(page.locator(".port-foe > img")).to_be_visible()
+        page.locator(".port img").evaluate_all("els=>Promise.all(els.map(img=>img.decode()))")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert page.locator('button:visible').evaluate_all("els=>els.every(e=>e.getBoundingClientRect().height>=43)")
         if os.environ.get("GK99_CAPTURE"):

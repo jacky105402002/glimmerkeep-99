@@ -1,31 +1,19 @@
 import * as React from 'react';
-import { clock } from './journey.js';
+import { BattleScene, BattleSummary, confirmedClear, useBattle, type Day } from './Battle.js';
+import { FirstMedal, RelicCard } from './Rewards.js';
 import { timeZoneLabel } from './time-zone.js';
 import { SecurityPanel, type SettingsMode } from './security.js';
 
-import { art,areas,bosses,hints,treasures } from './nine-lights.js';
-import { ChapterView, DailyPlan, Lights, Story, numberName, picture, type Chapter, type Page } from './chapter.js';
+import { HarborHome, Icon } from './HarborHome.js';
+import { bosses,treasures } from './nine-lights.js';
+import { ChapterView, DailyPlan, Lights, numberName, picture, type Chapter, type Page } from './chapter.js';
 
 const h = React.createElement;
 type Me = {member: {id:string; handle:string; time_zone:string} | null;
   recovery_expires_at?: string|null;
   journey?: {id:string; goal:string; goal_revision:number; rule_id:string}};
 type GoalDraft = { id:string; text:string; revision:number };
-type Day = {
-  session_id:string; local_day:string; phase:'ready'|'running'|'paused'|'confirm'|'report';
-  revision:number; rule_id:string; target_seconds:number; elapsed_ms:number; hp:number;
-  floor:number; equipped:number; required_seals:number; seals:number; enemy:number; max_hp:number;
-  receipt: null | {seconds:number; result:'success'|'partial'|'unknown'; before:number; hp:number;
-    seals:number; combo?:number; attack?:number; returning:boolean; award:string|null};
-};
 type Credentials = 'login'|'register';
-
-function battleProgress(d:Day) {
-  return h('div',{className:'merchant-progress'},
-    h('span',null,(d.floor===2?'商人':d.floor===9?'章王':'守關者')+' '+d.enemy+' HP'),
-    h('span',null,'主卡封印 '+d.seals+' / '+d.required_seals,
-      Array.from({length:d.required_seals},(_,i)=>h('i',{key:i,className:i<d.seals?'lit':'','aria-hidden':true}))));
-}
 
 async function api<T>(path:string, body?:object, method='POST'): Promise<T> {
   const res=await fetch('./api/v1/'+path, {
@@ -37,11 +25,34 @@ async function api<T>(path:string, body?:object, method='POST'): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+function FirstGoal({busy,clearError}:{busy:boolean;clearError:()=>void}) {
+  const field=React.useRef<HTMLInputElement>(null);
+  const [text,setText]=React.useState('');
+  const examples=['寫出第一個 Python 小工具','讀完一本日文小說'];
+  return h(React.Fragment,null,
+    h('label',null,'我的目標',h('input',{ref:field,name:'goal',required:true,maxLength:80,
+      value:text,onChange:(e:React.ChangeEvent<HTMLInputElement>)=>{setText(e.target.value);clearError();},
+      placeholder:'例如，學會寫一個小遊戲','aria-describedby':'goal-help'})),
+    h('div',{className:'goal-examples',role:'group','aria-label':'範例目標'},
+      h('span',{id:'goal-help'},text.trim()?'目標隨時能修改。清空後可重選範例。':'點選範例後也能修改'),
+      examples.map(example=>h('button',{key:example,type:'button',disabled:busy||!!text.trim(),
+        onClick:()=>{setText(example);clearError();field.current?.focus();}},example))));
+}
+
+function FirstLamp({minutes}:{minutes:number}) {
+  return h('div',{className:'first-lamp'},
+    h('p',null,'專注滿 '+minutes+' 分鐘，回報達標，點亮第一盞燈。'),
+    h('details',null,h('summary',null,'怎麼點燈？'),
+      h('p',null,'晚鐘守衛守在每一個「明天再開始」的夜晚。選一件現在做得到的小事，按下「開始專注」。'),
+      h('p',null,'時間到了，按「結束並回報」，再選「確認達標」。解開第一道封印，港燈就會亮起，你也能收藏「'+treasures[0]+'」。')));
+}
+
 export function Member() {
   const [me,setMe]=React.useState<Me>();
   const [mode,setMode]=React.useState<Credentials>('login');
   const [settings,setSettings]=React.useState<SettingsMode>();
   const [notice,setNotice]=React.useState('');
+  const [expanded,setExpanded]=React.useState(false);
   const [draft,setDraft]=React.useState<GoalDraft>();
   const [busy,setBusy]=React.useState(false);
   const [error,setError]=React.useState('');
@@ -55,7 +66,8 @@ export function Member() {
   const member=me?.member, journey=me?.journey;
   const [chapter,setChapter]=React.useState<Chapter>();
   const [page,setPage]=React.useState<Page>();
-  const [animated,setAnimated]=React.useState('');
+  const battle=useBattle(journey?.id,day);
+  const [saving,setSaving]=React.useState(false);
   const index=(day?.floor??1)-1;
   const running=day?.phase==='running';
   const seconds=day ? Math.floor((day.elapsed_ms + (running ? Math.max(0,now-saved) : 0))/1000) : 0;
@@ -65,19 +77,20 @@ export function Member() {
     setSaved(stamp);setNow(stamp);setDay(next);
   }
   async function load() {
+    battle.stop();
     const next=await api<Me>('me');
     const today=next.journey ? await api<Day>('journeys/'+next.journey.id+'/today') : undefined;
     if (loadedPlayer.current!==next.member?.id) {
-      loadedPlayer.current=next.member?.id;
-      setChapter(undefined);setPage(undefined);setAnimated('');
+      loadedPlayer.current=next.member?.id;setExpanded(false);
+      setChapter(undefined);setPage(undefined);
       setSettings(undefined);setNotice('');setDraft(undefined);
     }
     setMe(next);show(today);
     pending.current=null;
   }
   function signedOut() {
-    loadedPlayer.current=undefined;
-    setChapter(undefined);setPage(undefined);setAnimated('');
+    loadedPlayer.current=undefined;setExpanded(false);
+    setChapter(undefined);setPage(undefined);battle.stop();
     setSettings(undefined);setMode('login');setMe({member:null});setDraft(undefined);
     setNotice('');show();pending.current=null;window.scrollTo(0,0);
   }
@@ -96,12 +109,16 @@ export function Member() {
         catch { setError('暫時讀不到旅程，請再試一次。'); }
       } else if (status===429) setError('嘗試次數較多，請稍等一分鐘再試。');
       else if (status===422) setError('請確認輸入內容及時區設定。');
-      else setError('無法確認伺服器狀態，請檢查連線並重新讀取。');
+      else setError(day?.phase==='confirm'?'還沒確認是否保存，請重新讀取。':'無法確認伺服器狀態，請檢查連線並重新讀取。');
     } finally { setBusy(false);guard.current=false; }
   }
 
   React.useEffect(()=>{
-    const sync=()=>{if(!document.hidden) void run(load);};
+    const sync=()=>{
+      if (document.hidden) return;
+      if (guard.current) battle.stop();
+      else void run(load);
+    };
     void run(load);
     document.addEventListener('visibilitychange',sync);
     window.addEventListener('focus',sync);
@@ -121,14 +138,27 @@ export function Member() {
   async function send(path:string, data:object, field:'request_id'|'event_id') {
     const key=path+JSON.stringify(data);
     if (pending.current?.key!==key) pending.current={path,body:{...data,[field]:crypto.randomUUID()},key};
-    const response=await api<Day>(path,pending.current.body);
-    if (field==='event_id' && response.receipt) {
-      // A report submitted after midnight still belongs to the original day.
-      pending.current=null;
-      show(response);
-      setAnimated(response.session_id);
-      window.scrollTo(0,0);
-    } else await load();
+    const submit=field==='event_id' && 'action' in data && (data.action==='report'||data.action==='unknown');
+    const ticket=battle.ticket();
+    if (submit) setSaving(true);
+    try {
+      const response=await api<Day>(path,pending.current.body);
+      if (submit && day?.phase==='confirm' && response.phase==='report' && response.receipt &&
+          response.session_id===day.session_id && response.revision===day.revision+1 &&
+          response.floor===day.floor && response.local_day===day.local_day &&
+          loadedPlayer.current===member?.id && ticket===battle.ticket() && !document.hidden) {
+        // Keep the original task day even if this was confirmed after midnight.
+        pending.current=null;
+        show(response);
+        battle.settle(response,ticket);
+        window.scrollTo({top:0,behavior:'instant'});
+      } else {
+        await load();
+        if (field==='request_id') window.scrollTo(0,0);
+      }
+    } finally {
+      if (submit) setSaving(false);
+    }
   }
   const event=(action:string)=>()=>void run(()=>send('journeys/'+journey!.id+'/events',{
     session_id:day!.session_id,expected_revision:day!.revision,rule_id:day!.rule_id,source:'web',action
@@ -165,23 +195,27 @@ export function Member() {
       button(signup?'已有帳號，返回登入':'建立測試帳號',()=>{setError('');setMode(signup?'login':'register');},'secondary'));
   }
   function goalForm(){
-    return h('form',{className:'nl-panel',key:member!.id,onSubmit:(e:React.FormEvent<HTMLFormElement>)=>{
+    return h('form',{className:'nl-panel first-goal',key:member!.id,onSubmit:(e:React.FormEvent<HTMLFormElement>)=>{
       e.preventDefault();
       const goal=String(new FormData(e.currentTarget).get('goal')).trim();
       if (!goal) {setError('請先寫下一個小目標。');return;}
       void run(()=>send('journeys',{player_id:member!.id,goal,rule_id:'nine-member-preview-v1'},'request_id'));
     }},
-      h('h2',null,'想靠近哪一個目標？'),
-      note('從每天專注學習 25 分鐘開始。一次進行一段旅程，目標文字可以隨時修改。'),
-      h('label',null,'我的目標',h('input',{name:'goal',maxLength:80,required:true,placeholder:'例如，讀完第一本日文小說'})),
-      note('目標會存到測試伺服器。請用範例，不填個人資料。'),
+      h('h2',null,'你想學會什麼？'),
+      note('寫下一件想完成的事，每天為它留 25 分鐘。'),
+      h(FirstGoal,{busy,clearError:()=>setError('')}),
+      note('目標會存到測試站，請勿填寫個人資料。'),
       submit('建立會員旅程'));
   }
   function goalPanel() {
     if (!journey) return null;
     const { id,goal,goal_revision }=journey;
-    if (!draft || draft.id!==id) return h('div',{className:'goal-row'},
-      h('p',{className:'my-goal'},goal),
+    if (!draft || draft.id!==id) return h('div',{className:'port-goal'},
+      h(Icon,{id:'目標'}),
+      [...goal].length>12 ?
+        h('button',{className:'port-expand',type:'button','aria-expanded':expanded,onClick:()=>setExpanded(v=>!v)},
+          h('span',{className:'my-goal'},goal),h('span',{'aria-hidden':true},expanded?'⌃':'⌄')) :
+        h('p',{className:'my-goal'},goal),
       button('修改目標',()=>{
         setDraft({id,text:goal,revision:goal_revision});setError('');setNotice('');
       },'text-button'));
@@ -211,7 +245,7 @@ export function Member() {
   }
   const chapterPath='journeys/'+journey?.id+'/chapter';
   function navigate(next?:Page) {
-    setError('');setNotice('');setAnimated('');
+    setError('');setNotice('');battle.stop();
     void run(async()=>{
       if(next) setChapter(await api<Chapter>(chapterPath));
       else {await load();setChapter(undefined);}
@@ -232,56 +266,57 @@ export function Member() {
       window.scrollTo(0,0);
     });
   }
-  function actionPanel(d:Day){
-    const r=d.receipt, ready=d.phase==='ready', confirm=d.phase==='confirm';
-    const reached=seconds>=d.target_seconds;
+  function report(d:Day){
+    const r=d.receipt;
+    if (!r) return null;
     const finale=d.floor===9;
-    const title=r?.award ? (finale?'九盞燈，都亮了':'第'+numberName(d.floor)+'盞燈亮了')
-      : r?.result==='success'?'第'+numberName(r.seals)+'道封印解開了':r?.result==='partial'?'你已經開始了':'今天先留白';
-    if (r) return h('section',{className:'nl-panel daily-report',key:d.session_id},
-      animated===d.session_id && h('div',{className:'sparks '+r.result,'aria-hidden':true},
-        Array.from({length:10},(_,i)=>h('i',{key:i}))),
-      h('small',null,d.local_day+'　／　日報已保存'),
-      h('h2',null,title),
-      note('專注 '+clock(r.seconds)+'　·　生命 '+r.before+' → '+r.hp+' HP'),
-      battleProgress(d),
-      r.result==='success' && r.combo && note('連擊 '+r.combo+'　·　攻擊 '+r.attack+' 點'+
-        (d.enemy===1 && d.seals<d.required_seals?'　·　還有封印未解開':'')),
+    return h('section',{className:'daily-report',key:d.session_id},
+      h(BattleSummary,{day:d,battle,busy}),
       d.equipped>0 && h('div',{className:'equipped-token'},
         h('img',{src:picture('relic'+(d.equipped-1)),alt:''}),'本次配戴　'+treasures[d.equipped-1]),
-      r.returning && note('回歸反制成功。你回來了，這次守關者沒能攔住你。'),
-      r.award ? h(React.Fragment,null,h('strong',null,'已收藏　'+r.award),
+      confirmedClear(d) ? h(React.Fragment,null,
         h(Lights,{count:d.floor}),
-        note((d.floor%2?'永久攻擊加成提升 1 個百分點':'生命上限提升 2 點')+'，已回滿至 '+d.max_hp+' HP。'),
-        h(Story,{index}),
-        finale?h(React.Fragment,null,h('strong',{className:'medal'},'第一章完成　·　初航勳章'),
+        h(RelicCard,{index,date:d.local_day,onInspect:battle.stop}),
+        note('已回滿至 '+d.max_hp+' HP。'),
+        finale?h(React.Fragment,null,h(FirstMedal),
           button('初航回信',()=>navigate('初航回信')),note('第 10 層尚未開放。第 99 層才是完整終章。')):
           note('下一個任務日，前往第'+numberName(d.floor+1)+'層挑戰「'+bosses[index+1]+'」。'))
-        : r.result==='success'?note('再完成 '+(d.required_seals-r.seals)+' 個達標日，就能獲得'+treasures[index]+'。')
-        : note(r.result==='partial'?'今天的努力也算數。明天再回來，已解開的封印都會保留。':'不扣生命，也不計入通關。明天可以重新挑戰。'),
+        : r.award || (r.result==='success' && d.seals>=d.required_seals) ? note('收藏資料需要確認，請重新讀取神器卡冊。')
+        : r.result==='success'?d.enemy===1?null:note('再完成 '+(d.required_seals-r.seals)+' 個達標日，就能獲得'+treasures[index]+'。')
+        : note(r.result==='partial'?'今天的努力也算數。已解開的封印都會保留，下個任務日再來挑戰。':'不扣生命，也不計入通關。下個任務日可以重新挑戰。'),
       button('重新讀取今日進度',()=>void run(load),'secondary'));
-    return h('section',{className:'nl-panel'},
-      h('small',null,d.local_day+'　／　學習主卡'),
-      h('h2',null,ready?(d.floor===1?'先翻開一頁就好':d.floor===2?'今天，少一個干擾':hints[index]):confirm?'確認今天的專注':'專注學習　·　25 分鐘'),
-      battleProgress(d),
-      d.equipped>0 && note('配戴　'+treasures[d.equipped-1]),
-      ready?h(React.Fragment,null,
-        note('每天專注 25 分鐘，再累積 '+(d.required_seals-d.seals)+' 個達標日即可通關。'),
-        h(DailyPlan,{index,key:d.session_id})) :
-        h(React.Fragment,null,h('div',{role:'timer',className:'nl-clock'},clock(seconds)),
-          h('progress',{value:Math.min(seconds,d.target_seconds),max:d.target_seconds,'aria-label':'今日專注進度'}),
-          note(confirm?'時間已凍結。確認後，今天不能再結算。':running?'正在計時　·　暫停時不計入':'已暫停　·　下次可以接著讀')),
-      ready ? button('開始專注',event('start')) :
+  }
+
+  function home(d:Day, alerts:React.ReactNode) {
+    const confirm=d.phase==='confirm', ready=d.phase==='ready', reached=seconds>=d.target_seconds;
+    const award=confirmedClear(d);
+    // The server advances the floor only on the next local day after a first clear.
+    const lit=d.floor-1+Number(award);
+    const actions=d.receipt?null:ready ?
+      h('button',{type:'button',disabled:busy,className:'sail',onClick:event('start')},h(Icon,{id:'開始'}),'開始專注') :
       confirm ? h(React.Fragment,null,
-        button(reached?'確認達標':d.equipped===4?'確認部分完成（−2 HP）':'確認部分完成（−4 HP）',event('report')),
-        button('返回繼續挑戰',event('back'),'secondary'),
+        button(reached?'確認達標':d.equipped===4?'確認部分完成（−2 HP）':'確認部分完成（−4 HP）',event('report'),'sail'),
+        button('返回繼續挑戰',event('back'),'outline'),
         button('保留為未確認（不扣血）',event('unknown'),'text-button')) :
-        h(React.Fragment,null,button(running?'暫停':'繼續計時',event(running?'pause':'start')),
-          button('結束並回報',event('finish'),'secondary')));
+        h(React.Fragment,null,button(running?'暫停':'繼續計時',event(running?'pause':'start'),'sail'),
+          button('結束並回報',event('finish'),'outline'));
+    const plan=d.receipt?null:ready ? h(DailyPlan,{index,key:d.session_id}):
+      note(d.local_day+' · '+(confirm?'計時已停。確認後，這個任務日就結束了。返回挑戰後，請按「繼續計時」。':
+        running?(reached?'已達時間，請按「結束並回報」，再確認達標。':'關頁仍會計時。時間到了，請按「結束並回報」。'):
+        '已保留專注時間，按「繼續計時」就能接著挑戰。'));
+    return h(HarborHome,{
+      model:{goal:journey!.goal,lit,hp:d.hp,maxHp:d.max_hp,floor:d.floor,seals:d.seals,required:d.required_seals,
+        enemy:d.enemy,equipped:d.equipped,seconds,target:d.target_seconds,phase:d.phase,award},
+      effects:h(BattleScene,{day:d,battle}),
+      actions,plan,report:report(d),alerts,busy,date:d.local_day,navigate,editing:Boolean(draft),goalPanel:goalPanel(),
+      rewardHint:d.floor===1?h(FirstLamp,{minutes:d.target_seconds/60}):undefined,
+      tools:h('button',{className:'port-settings',type:'button',disabled:busy||Boolean(draft),
+        'aria-label':'帳號設定',title:'帳號設定',onClick:()=>openSettings('settings')},h(Icon,{id:'設定'}))
+    });
   }
 
   function openSettings(panel?:SettingsMode) {
-    setSettings(panel);setError('');setNotice('');setAnimated('');window.scrollTo(0,0);
+    setSettings(panel);setError('');setNotice('');battle.stop();window.scrollTo(0,0);
   }
   const security = settings && (settings==='recover' ? me && !member : member) &&
     h(SecurityPanel,{key:(member?.id??'guest')+settings,member,mode:settings,busy,expires:me?.recovery_expires_at,
@@ -297,31 +332,33 @@ export function Member() {
         }
       },settings)});
   const shelf=member && journey && page && chapter && !security;
-  const artName=day?.receipt?.award?'relic'+index:journey?art[index]:'harbor';
-  const reveal=day?.receipt?.award && day.session_id===animated;
-  return h('main',{className:'nl member'+(security?' account-view':reveal&&!shelf?' nl-clear':''),'aria-busy':busy},
+  const alerts=h(React.Fragment,null,
+    saving && h('p',{className:'member-notice',role:'status'},'正在保存這次專注…'),
+    notice && h('p',{className:'member-notice',role:'status'},notice),
+    error && h('div',{role:'alert',className:'member-error'},error,button('重新讀取',()=>void run(load),'text-button')));
+  const logout=button('登出',()=>void run(async()=>{await api('auth/logout',{});signedOut();}),'text-button');
+  if(member && journey && day && !security && !shelf) {
+    return h('main',{className:'nl member port-screen','aria-busy':busy,
+      'data-battle':battle.active?.stage==='reward'?undefined:battle.active?.kind,
+      'data-reward':battle.active?.stage==='reward'?(day.floor===9?'medal':'relic'):undefined,onErrorCapture:battle.imageError},
+      h('span',{role:'status',className:'battle-live'},battle.announcement),
+      home(day,alerts),
+      h('footer',{className:'identity'},h('span',null,member.handle+' · '+timeZoneLabel(member.time_zone)),logout));
+  }
+  return h('main',{className:'nl member'+(security?' account-view':''),'aria-busy':busy},
     h('header',null,h('a',{href:'#welcome'},'‹　九燈初航'),
       member ? h('div',{className:'member-tools'},
-        !security && !shelf && !draft && button('帳號設定',()=>openSettings('settings'),'text-button'),
-        button('登出',()=>void run(async()=>{await api('auth/logout',{});signedOut();}),'text-button'))
+        !security && !shelf && !draft && button('帳號設定',()=>openSettings('settings'),'text-button'),logout)
         : h('span',null,'會員測試')),
-    shelf ? null : security ? h('div',{className:'nl-art'},
-      h('img',{src:'./first-light/harbor.webp',alt:''}),
-      h('div',null,h('small',null,'九燈初航　／　會員旅程'),h('h1',null,member?'帳號設定':'找回旅程'))) :
-    h('div',{className:'nl-art'},
-      h('img',{src:picture(artName),alt:''}),
-      h('div',null,h('small',null,journey?'第'+numberName(index+1)+'層　／　'+(index===8?'章王挑戰':areas[index]):'微光成塔　／　九燈初航'),
-        h('h1',null,journey?bosses[index]:member?'你的第一段旅程':'回到燈火旁'))),
-    member && !shelf && h('div',{className:'identity'},h('span',null,member.handle+' · '+timeZoneLabel(member.time_zone)),
-      !security && day && h('span',null,'♡ '+day.hp+' / '+(day.max_hp??24))),
+    !shelf && h('div',{className:'nl-art'},
+      h('img',{src:picture('harbor'),alt:''}),
+      h('div',null,h('small',null,security?'九燈初航　／　會員旅程':'微光成塔　／　九燈初航'),
+        h('h1',null,security?(member?'帳號設定':'找回旅程'):member?'你的第一段旅程':'回到燈火旁'))),
+    member && !shelf && h('div',{className:'identity'},member.handle+' · '+timeZoneLabel(member.time_zone)),
     (security || shelf) && running && h('p',{className:'member-notice'},'專注仍在計時，返回旅程即可暫停。'),
-    !security && !shelf && goalPanel(),
-    notice && h('p',{className:'member-notice',role:'status'},notice),
-    error && h('div',{role:'alert',className:'member-error'},error,button('重新讀取',()=>void run(load),'text-button')),
+    alerts,
     shelf && day ? h(ChapterView,{key:journey.id+page,chapter,page,floor:day.floor,goal:journey.goal,busy,
       close:()=>navigate(),navigate,save:saveChapter}) :
-    security || (!me ? !error && note('正在確認登入狀態…') : !member ? authForm() : !journey ? goalForm() : day && actionPanel(day)),
-    day && !security && !shelf && !draft && h('nav',{className:'chapter-links','aria-label':'第一章'},
-      button('燈塔',()=>navigate('燈塔'),'secondary'),button('神器卡冊',()=>navigate('神器卡冊'),'secondary')),
+    security || (!me ? !error && note('正在確認登入狀態…') : !member ? authForm() : !journey ? goalForm() : null),
     h('footer',null,'會員測試　·　與快轉試玩分開保存'));
 }

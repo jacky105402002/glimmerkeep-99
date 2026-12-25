@@ -77,6 +77,12 @@ def test_chapter(browser, device, width):
             for n in range(days):
                 day += 1
                 expect(page.locator('h1')).to_have_text(FOES[i])
+                expect(page.locator('.first-lamp')).to_have_count(int(i==0))
+                expect(page.locator('.port-dots .lit')).to_have_count(i)
+                expect(page.locator('.port-city')).to_have_attribute('data-lights',str(i))
+                expect(page.locator('.port-windows')).to_have_count(int(i>=3))
+                expect(page.locator('.port-ship')).to_have_count(2 if i>=6 else 0)
+                expect(page.locator('.port-beacon')).to_have_count(0)
                 expect(main).to_contain_text(f'主卡封印 {n} / {days}')
                 if n==0 and i>=2:
                     check('floor-'+str(i+1))
@@ -91,8 +97,23 @@ def test_chapter(browser, device, width):
                 assert sql.stdout.readline().strip()=='1'
                 page.reload()
                 tap('確認達標')
+                expect(page.locator('.first-lamp')).to_have_count(0)
+                if day==1:
+                    expect(main).to_contain_text('第一盞燈亮了')
+                    expect(main).to_contain_text('下一個任務日，前往第二層挑戰「霧港商人」')
+                expect(page.locator('.port-dots .lit')).to_have_count(i+int(n+1==days))
+                expect(page.locator('.port-lamp')).to_have_count(1)
+                expect(page.locator('.port-beacon')).to_have_count(int(day==30))
+                if width==320:
+                    assert page.locator('.port-city').evaluate('el=>el.getAnimations({subtree:true}).length===0')
                 expect(main).to_contain_text(f'主卡封印 {n+1} / {days}')
                 expect(main).to_contain_text(f'連擊 {day}　')
+                if day==29:
+                    expect(main).to_contain_text('章王 1 HP')
+                    expect(main.locator('.battle-shield')).to_contain_text('還差 1 個達標日')
+                    expect(main.locator('.battle-stats')).to_contain_text('攻擊 14 點')
+                if width==320:
+                    expect(main.locator('.battle-toggle,.battle-fx')).to_have_count(0)
                 if n+1==days:
                     expect(page.locator('.nl-lights .lit')).to_have_count(i+1)
                     expect(main).to_contain_text('已收藏　'+LOOT[i])
