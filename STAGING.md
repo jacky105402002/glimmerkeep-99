@@ -40,3 +40,14 @@ GET /api/v1/journeys/:id/chapter 讀取本人收藏、戰績與回信，PATCH �
 Railway 從 staging/glimmerkeep-99 建置根目錄 Dockerfile。測試站設定 PORT、PGHOST、PGUSER、PGPASSWORD、PGDATABASE=gk99_staging 和 PREVIEW_PASSWORD。僅以內部網路連線獨立 PostgreSQL。測試使用 HTTPS 與瀏覽器 Basic 認證，帳號 tester。密碼透過管理平台提供。禁止放入 Git 或網址。除了健康檢查外均需驗證。請勿同步到正式環境。
 
 部署後以健康檢查回傳版本比對分支提交，確認匿名存取 401、登入後關卡載入、試玩及重新整理可用。失敗時在 Railway 回復上一個正常網站部署，保留遊戲資料庫。舊版 GitHub Pages 獨立運作。
+
+## Railway 部署設定
+
+遊戲程式仍由 GitHub 的 `staging/glimmerkeep-99` 觸發建置。Railway CLI 另行套用 [遊戲服務設定](.railway/railway.ts)，單純推送不會套用 IaC。請保留具名 partial `gk99-web`、環境檢查及 `managed: false`。資料庫、磁碟、環境變數及 Doop 不在管理範圍。舊檔僅存於 `docs/railway-legacy.json` 供稽核。
+
+修改部署設定時使用 Node 22 以上和支援 IaC 的 Railway CLI，在儲存庫根目錄操作。先用 `railway status` 確認連到 doop 的 gk99-staging 和 gk99-web。
+
+1. 執行 `npm ci --prefix .railway --ignore-scripts`，再用 `railway config partials list` 確認只有遊戲服務由此 partial 管理。
+2. 執行 `railway config plan --environment gk99-staging --verbose`。若出現非預期變更、刪除、其他服務、磁碟或變數，停止並查明。需要變更時，在已提交設定的乾淨工作目錄以 `railway config plan --environment gk99-staging --out ../gk99.plan` 產生計畫，複核後執行 `railway config apply --plan ../gk99.plan`。計畫留在庫外。過期請重做計畫。
+3. 執行 `railway config plan --environment gk99-staging --detailed-exit-code`，無差異時結束碼為 0。確認部署成功、版本及門禁，並檢查 Dockerfile、健康檢查 100 秒和失敗最多重啟 3 次。
+4. 若需回復設定，取回上一份已驗證的 IaC 定義，依序預覽和套用。若為程式退版，回復上一個正常部署，再核對版號與門禁。不要清除資料卷或把舊版設定放回根目錄。
